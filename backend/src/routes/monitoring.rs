@@ -57,7 +57,10 @@ pub async fn get_monitoring(
             }
         })
         .collect::<Vec<_>>();
-    let last_restored = monthly_series.last().map(|point| point.restored_ndvi).unwrap_or(0.0);
+    let last_restored = monthly_series
+        .last()
+        .map(|point| point.restored_ndvi)
+        .unwrap_or(0.0);
     let recovery_status = if last_restored < 0.35 {
         "Stagnan / Kritis"
     } else if last_restored < 0.55 {
@@ -71,8 +74,12 @@ pub async fn get_monitoring(
         series,
         monthly_series,
         total_impacted_ha,
-        canopy_recovery_percent: (zone.ndvi * 100.0).round() as u8,
-        peat_health_index: (100.0 + zone.water_table_cm / 2.0).clamp(0.0, 100.0),
+        canopy_recovery_percent: zone
+            .ndvi
+            .map(|ndvi| (ndvi.clamp(0.0, 1.0) * 100.0).round() as u8),
+        peat_health_index: zone
+            .water_table_cm
+            .map(|wt| (100.0 + wt / 2.0).clamp(0.0, 100.0)),
         recovery_status: recovery_status.into(),
     }))
 }

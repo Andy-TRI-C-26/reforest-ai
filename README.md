@@ -13,11 +13,12 @@ graph TD
     B -->|Enriched Zones GeoJSON| D[backend/data/tumbang-nusa-zones.geojson]
     C -->|GET /api/model/metadata| E[Frontend Dashboard]
     D -->|GET /api/zones| E[Frontend Dashboard & Map]
+    G[backend/data/contributions.json] -->|GET /api/contributions| E
     E -->|POST /api/scenarios| F[Simulation Digital Twin]
 ```
 
 1. **`ml_pipeline`**: Memproses citra satelit multispectral Sentinel-2 (pra & pasca kebakaran), menghitung indeks vegetasi/kebakaran (dNBR, NDVI, NBR), melatih model Random Forest, dan mengekspor metrik model serta GeoJSON zona teranotasi ke `backend/data/`.
-2. **`backend`**: Dibangun dengan **Rust (Axum)** untuk performa tinggi, keamanan memori, dan keandalan REST API. Memuat data dari `ml_pipeline` dan menyediakannya melalui endpoint `/api/*`.
+2. **`backend`**: Dibangun dengan **Rust (Axum)** untuk performa tinggi, keamanan memori, dan keandalan REST API. Memuat data dari `ml_pipeline` serta data kontributor mitra restorasi (`backend/data/contributions.json`) dan menyediakannya melalui endpoint REST `/api/*`.
 3. **`frontend`**: Aplikasi web interaktif berbasis **React, Vite, Tailwind CSS, Leaflet, dan Recharts** yang menyajikan peta geospasial interaktif, analisis keparahan, rekomendasi restorasi, dan skenario *Digital Twin*.
 
 ---

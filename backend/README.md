@@ -6,6 +6,7 @@ Rust/Axum REST API with a mock repository for KHDTK Tumbang Nusa. The repository
 cargo run
 curl http://localhost:8080/health
 curl http://localhost:8080/api/zones
+curl http://localhost:8080/api/contributions
 ```
 
 Run checks:

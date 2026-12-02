@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Activity, Box, Leaf, Map as MapIcon, MapPin, TreePine, WifiOff } from 'lucide-react'
+import { Activity, Box, Leaf, Map as MapIcon, MapPin, ShieldCheck, TreePine, WifiOff } from 'lucide-react'
 import { useZones } from './ZonesProvider'
 
 export const MODULES = [
@@ -15,6 +15,8 @@ export const MODULES = [
 export default function TopNav() {
   const pathname = usePathname()
   const { source, status } = useZones()
+  const isContribution = pathname === '/contribution' || pathname.startsWith('/contribution/')
+  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
 
   return (
     <header className="sticky top-0 z-[2000] shrink-0 border-b border-line bg-white">
@@ -56,7 +58,7 @@ export default function TopNav() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex min-w-0 items-center gap-3">
+        <div className="ml-auto flex min-w-0 items-center gap-2.5">
           {status === 'ready' && source === 'local' && (
             <span
               className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-2.5 py-1 text-xs font-semibold text-warn-ink"
@@ -65,6 +67,18 @@ export default function TopNav() {
               <WifiOff className="size-3.5" /> Data lokal
             </span>
           )}
+          <Link
+            href="/contribution"
+            aria-current={isContribution ? 'page' : undefined}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+              isContribution
+                ? 'bg-primary text-white'
+                : 'border border-line bg-surface text-ink hover:bg-slate-100'
+            }`}
+          >
+            <Leaf className="size-4" />
+            <span>Kontribusi</span>
+          </Link>
         </div>
       </div>
     </header>

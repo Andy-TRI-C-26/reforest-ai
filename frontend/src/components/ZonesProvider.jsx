@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { LoaderCircle, TriangleAlert } from 'lucide-react'
 import { apiGet } from '@/lib/api'
 import { normalizeZones } from '@/lib/zones'
@@ -69,9 +70,14 @@ export function ZonesProvider({ children }) {
   return <ZonesContext.Provider value={value}>{children}</ZonesContext.Provider>
 }
 
-// Menahan konten halaman sampai data zona siap.
+// Menahan konten halaman sampai data zona siap (kecuali /admin yang memiliki fallback mandiri).
 export function ZonesGate({ children }) {
+  const pathname = usePathname()
   const { status, error, retry } = useZones()
+
+  if (pathname?.startsWith('/admin')) {
+    return children
+  }
 
   if (status === 'loading') {
     return (

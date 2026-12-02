@@ -17,7 +17,7 @@ pub struct MonitoringResponse {
     pub series: Vec<MonitoringPoint>,
     pub monthly_series: Vec<MonitoringPoint>,
     pub total_impacted_ha: f64,
-    pub canopy_recovery_percent: u8,
-    pub peat_health_index: f64,
+    pub canopy_recovery_percent: Option<u8>,
+    pub peat_health_index: Option<f64>,
     pub recovery_status: String,
 }

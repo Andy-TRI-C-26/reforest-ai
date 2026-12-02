@@ -7,6 +7,7 @@ pub struct Config {
     pub log_filter: String,
     pub cors_origins: Vec<String>,
     pub static_dir: Option<String>,
+    pub database_url: Option<String>,
 }
 
 impl Config {
@@ -27,6 +28,10 @@ impl Config {
             static_dir: env::var("STATIC_DIR")
                 .ok()
                 .filter(|path| !path.trim().is_empty()),
+            database_url: env::var("DATABASE_URL")
+                .ok()
+                .map(|value| value.trim().to_owned())
+                .filter(|value| !value.is_empty()),
         })
     }
 }

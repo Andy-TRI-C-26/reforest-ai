@@ -1,29 +1,32 @@
 {
   "type": "FeatureCollection",
-  "name": "KHDTK_Tumbang_Nusa_mock_zones",
-  "crs": {
-    "type": "name",
-    "properties": {
-      "name": "urn:ogc:def:crs:EPSG::4326"
-    }
-  },
   "features": [
     {
       "type": "Feature",
       "properties": {
         "id": "ZONA-TN-01",
+        "dnbr": 0.0036,
         "name": "Block Gambut Utara",
+        "ndvi": 0.756037,
         "area_ha": 184.6,
-        "nbr_pre": 0.72,
-        "nbr_post": -0.08,
-        "dnbr": 0.8,
-        "ndvi": 0.18,
-        "severity": "Keparahan Tinggi",
+        "nbr_pre": 0.553019,
+        "nbr_post": 0.549419,
+        "severity": "Tidak Terbakar",
+        "class_share": [
+          0.7333,
+          0.2667,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pixel_count": 1365,
+        "model_run_id": 16,
         "peat_depth_m": 4.2,
-        "canal_distance_m": 500.0,
         "water_table_cm": -86,
-        "predicted_severity": "Keparahan Tinggi",
-        "model_confidence": 0.9241
+        "canal_distance_m": 500.0,
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Tidak Terbakar"
       },
       "geometry": {
         "type": "Polygon",
@@ -57,18 +60,28 @@
       "type": "Feature",
       "properties": {
         "id": "ZONA-TN-02",
+        "dnbr": 0.580064,
         "name": "Seksi Kanal Timur",
+        "ndvi": -0.074741,
         "area_ha": 132.8,
-        "nbr_pre": 0.72,
-        "nbr_post": 0.22,
-        "dnbr": 0.5,
-        "ndvi": 0.31,
+        "nbr_pre": 0.723499,
+        "nbr_post": 0.143436,
         "severity": "Keparahan Sedang-Tinggi",
+        "class_share": [
+          0.0,
+          0.0,
+          0.1235,
+          0.642,
+          0.2346
+        ],
+        "pixel_count": 81,
+        "model_run_id": 16,
         "peat_depth_m": 3.6,
-        "canal_distance_m": 500.0,
         "water_table_cm": -72,
-        "predicted_severity": "Keparahan Sedang-Tinggi",
-        "model_confidence": 0.9241
+        "canal_distance_m": 500.0,
+        "model_confidence": 0.6433,
+        "prediction_source": "random_forest",
+        "predicted_severity": "Keparahan Sedang-Tinggi"
       },
       "geometry": {
         "type": "Polygon",
@@ -102,18 +115,28 @@
       "type": "Feature",
       "properties": {
         "id": "ZONA-TN-03",
+        "dnbr": -0.079741,
         "name": "Hutan Gambut Tengah",
+        "ndvi": 0.715276,
         "area_ha": 246.3,
-        "nbr_pre": 0.72,
-        "nbr_post": 0.36,
-        "dnbr": 0.36,
-        "ndvi": 0.52,
-        "severity": "Keparahan Sedang-Rendah",
+        "nbr_pre": 0.464055,
+        "nbr_post": 0.543796,
+        "severity": "Tidak Terbakar",
+        "class_share": [
+          0.9083,
+          0.069,
+          0.0227,
+          0.0,
+          0.0
+        ],
+        "pixel_count": 1058,
+        "model_run_id": 16,
         "peat_depth_m": 5.1,
-        "canal_distance_m": 500.0,
         "water_table_cm": -48,
-        "predicted_severity": "Keparahan Sedang-Rendah",
-        "model_confidence": 0.9241
+        "canal_distance_m": 500.0,
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Tidak Terbakar"
       },
       "geometry": {
         "type": "Polygon",
@@ -147,18 +170,28 @@
       "type": "Feature",
       "properties": {
         "id": "ZONA-TN-04",
+        "dnbr": 0.297085,
         "name": "Koridor Riparian Barat",
+        "ndvi": 0.167966,
         "area_ha": 98.4,
-        "nbr_pre": 0.72,
-        "nbr_post": 0.57,
-        "dnbr": 0.15,
-        "ndvi": 0.68,
+        "nbr_pre": 0.55273,
+        "nbr_post": 0.255646,
         "severity": "Keparahan Rendah",
+        "class_share": [
+          0.1795,
+          0.3183,
+          0.238,
+          0.2003,
+          0.064
+        ],
+        "pixel_count": 2017,
+        "model_run_id": 16,
         "peat_depth_m": 2.8,
-        "canal_distance_m": 500.0,
         "water_table_cm": -31,
-        "predicted_severity": "Keparahan Rendah",
-        "model_confidence": 0.9241
+        "canal_distance_m": 500.0,
+        "model_confidence": 0.3181,
+        "prediction_source": "random_forest",
+        "predicted_severity": "Keparahan Rendah"
       },
       "geometry": {
         "type": "Polygon",
@@ -192,18 +225,28 @@
       "type": "Feature",
       "properties": {
         "id": "ZONA-TN-05",
+        "dnbr": 0.716916,
         "name": "Plot Restorasi Selatan",
+        "ndvi": -0.000727,
         "area_ha": 156.2,
-        "nbr_pre": 0.72,
-        "nbr_post": 0.45,
-        "dnbr": 0.27,
-        "ndvi": 0.47,
-        "severity": "Keparahan Sedang-Rendah",
+        "nbr_pre": 0.723785,
+        "nbr_post": 0.00687,
+        "severity": "Keparahan Tinggi",
+        "class_share": [
+          0.0,
+          0.0,
+          0.0315,
+          0.2848,
+          0.6836
+        ],
+        "pixel_count": 1808,
+        "model_run_id": 16,
         "peat_depth_m": 3.9,
-        "canal_distance_m": 500.0,
         "water_table_cm": -54,
-        "predicted_severity": "Keparahan Sedang-Rendah",
-        "model_confidence": 0.9241
+        "canal_distance_m": 500.0,
+        "model_confidence": 0.6835,
+        "prediction_source": "random_forest",
+        "predicted_severity": "Keparahan Tinggi"
       },
       "geometry": {
         "type": "Polygon",

@@ -2,6 +2,7 @@
 name = "reforest-backend"
 version = "0.1.0"
 edition = "2021"
+default-run = "reforest-backend"
 
 [lib]
 name = "reforest_backend"
@@ -11,14 +12,23 @@ path = "src/lib.rs"
 name = "reforest-backend"
 path = "src/main.rs"
 
+
 [dependencies]
 async-trait = "0.1"
 axum = "0.7"
+base64 = "0.22"
 chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
 geojson = { version = "0.24", features = ["geo-types"] }
+hex = "0.4"
+hmac = "0.12"
+rand = "0.8"
+scrypt = { version = "0.11", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "json", "chrono"] }
+subtle = "2.6"
 thiserror = "1"
 tokio = { version = "1", features = ["full"] }
 tower-http = { version = "0.5", features = ["cors", "fs", "request-id", "trace", "timeout"] }

@@ -1,19 +1,20 @@
 // Semua request lewat /api/* — diteruskan ke backend oleh route handler
 // di src/app/api/[...path]/route.js (alamat backend dari env BACKEND_URL).
 // Backend membalas error sebagai { error: { code, message } }.
+import { fetchApiAction, postApiAction } from '@/app/actions/api'
+
 async function request(path, init) {
-  const response = await fetch(`/api${path}`, init)
-  if (!response.ok) {
-    let message = `API ${path} gagal: ${response.status}`
-    try {
-      const body = await response.json()
-      if (body?.error?.message) message = body.error.message
-    } catch {
-      // body bukan JSON — pakai pesan bawaan
-    }
-    throw new Error(message)
+  // Jika metode POST (atau ada body), gunakan Server Action POST
+  if (init?.method === 'POST') {
+    const res = await postApiAction(path, JSON.parse(init.body || '{}'))
+    if (res.error) throw new Error(res.error)
+    return res.data
   }
-  return response.json()
+
+  // Default GET melalui Server Action
+  const res = await fetchApiAction(path)
+  if (res.error) throw new Error(res.error)
+  return res.data
 }
 
 export const apiGet = (path, init) => request(path, init)

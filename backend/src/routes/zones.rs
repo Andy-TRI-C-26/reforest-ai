@@ -4,7 +4,7 @@ use axum::{
     extract::{Path, State},
     Json,
 };
-use geojson::{Feature, FeatureCollection, Geometry, Value};
+use geojson::{Feature, FeatureCollection};
 use serde::Serialize;
 
 use crate::{error::AppError, models::Zone, repository::ZoneRepository};
@@ -14,20 +14,30 @@ struct ZoneFeatureProperties {
     id: String,
     name: String,
     area_ha: f64,
-    nbr_pre: f64,
-    nbr_post: f64,
-    dnbr: f64,
-    ndvi: f64,
-    peat_depth_m: f64,
-    canal_distance_m: f64,
-    water_table_cm: f64,
+    nbr_pre: Option<f64>,
+    nbr_post: Option<f64>,
+    dnbr: Option<f64>,
+    ndvi: Option<f64>,
+    peat_depth_m: Option<f64>,
+    canal_distance_m: Option<f64>,
+    water_table_cm: Option<f64>,
     severity: crate::models::Severity,
     priority: crate::models::RestorationPriority,
-    observed_at: chrono::NaiveDate,
-    model_confidence: f64,
+    observed_at: Option<chrono::NaiveDate>,
+    model_confidence: Option<f64>,
     severity_label: String,
     severity_color: String,
     priority_label: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    predicted_severity: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pixel_count: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    prediction_source: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    model_run_id: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    class_share: Option<Vec<f64>>,
 }
 
 pub async fn list_zones(
@@ -58,19 +68,22 @@ fn feature(zone: Zone) -> Feature {
         crate::models::Severity::ModerateLow => "Keparahan Sedang-Rendah",
         crate::models::Severity::ModerateHigh => "Keparahan Sedang-Tinggi",
         crate::models::Severity::High => "Keparahan Tinggi",
-    }.to_owned();
+    }
+    .to_owned();
     let severity_color = match &zone.severity {
         crate::models::Severity::Unburned => "#2dd4bf",
         crate::models::Severity::Low => "#55b5a1",
         crate::models::Severity::ModerateLow => "#eab308",
         crate::models::Severity::ModerateHigh => "#f97316",
         crate::models::Severity::High => "#ef4444",
-    }.to_owned();
+    }
+    .to_owned();
     let priority_label = match &zone.priority {
         crate::models::RestorationPriority::Priority1 => "Prioritas 1 - Kritis",
         crate::models::RestorationPriority::Priority2 => "Prioritas 2 - Sedang",
         crate::models::RestorationPriority::Priority3 => "Prioritas 3 - Alami",
-    }.to_owned();
+    }
+    .to_owned();
     let properties = serde_json::to_value(ZoneFeatureProperties {
         id: zone.id,
         name: zone.name,
@@ -89,14 +102,16 @@ fn feature(zone: Zone) -> Feature {
         severity_label,
         severity_color,
         priority_label,
+        predicted_severity: zone.predicted_severity,
+        pixel_count: zone.pixel_count,
+        prediction_source: zone.prediction_source,
+        model_run_id: zone.model_run_id,
+        class_share: zone.class_share,
     })
     .expect("zone properties serialize");
     Feature {
         bbox: None,
-        geometry: Some(Geometry::new(Value::Polygon(match zone.geometry.value {
-            Value::Polygon(coords) => coords,
-            _ => vec![],
-        }))),
+        geometry: Some(zone.geometry),
         id: None,
         properties: properties.as_object().cloned(),
         foreign_members: None,

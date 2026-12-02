@@ -1,3 +1,4 @@
+mod contributions;
 mod monitoring;
 mod recommendations;
 mod scenarios;
@@ -11,8 +12,8 @@ use axum::{
 };
 use tower_http::{
     cors::CorsLayer,
-    trace::{DefaultMakeSpan, TraceLayer},
     request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer},
+    trace::{DefaultMakeSpan, TraceLayer},
 };
 
 use crate::repository::ZoneRepository;
@@ -32,6 +33,7 @@ pub fn router(repository: Arc<dyn ZoneRepository>, cors_origins: &[String]) -> R
         .route("/scenarios", post(scenarios::create_scenario))
         .route("/model/metadata", get(scenarios::model_metadata))
         .route("/layers/:layer_id", get(scenarios::layer_metadata))
+        .route("/contributions", get(contributions::get_contributions))
         .with_state(repository);
 
     let origins = cors_origins
@@ -48,13 +50,17 @@ pub fn router(repository: Arc<dyn ZoneRepository>, cors_origins: &[String]) -> R
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(DefaultMakeSpan::new().include_headers(true))
-                .on_response(|response: &axum::http::Response<_>, latency: std::time::Duration, _span: &tracing::Span| {
-                    tracing::info!(
-                        status = %response.status(),
-                        latency_ms = latency.as_millis(),
-                        "backend_http_response"
-                    );
-                }),
+                .on_response(
+                    |response: &axum::http::Response<_>,
+                     latency: std::time::Duration,
+                     _span: &tracing::Span| {
+                        tracing::info!(
+                            status = %response.status(),
+                            latency_ms = latency.as_millis(),
+                            "backend_http_response"
+                        );
+                    },
+                ),
         )
 }
 

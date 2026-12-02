@@ -1,18 +1,23 @@
 use async_trait::async_trait;
 use chrono::NaiveDate;
 use geojson::GeoJson;
+use serde_json::Value;
 
 use crate::{
     error::AppError,
-    models::{RestorationPriority, Severity, Zone},
-    repository::ZoneRepository,
+    models::Zone,
+    repository::{parse_zone_parts, ZoneRepository},
 };
 
 const ZONES_GEOJSON: &str = include_str!("../../data/tumbang-nusa-zones.geojson");
+const MODEL_METADATA_JSON: &str = include_str!("../../data/model_metadata.json");
+const CONTRIBUTIONS_JSON: &str = include_str!("../../data/contributions.json");
 
 #[derive(Clone)]
 pub struct MockZoneRepository {
     zones: Vec<Zone>,
+    metadata: Value,
+    contributions: Value,
 }
 
 impl MockZoneRepository {
@@ -35,7 +40,24 @@ impl MockZoneRepository {
         if zones.is_empty() {
             return Err("GeoJSON zona tidak berisi feature".into());
         }
-        Ok(Self { zones })
+        let metadata: Value = serde_json::from_str(MODEL_METADATA_JSON)
+            .map_err(|error| format!("Metadata model tidak valid: {error}"))?;
+        let contributions: Value = serde_json::from_str(CONTRIBUTIONS_JSON)
+            .map_err(|error| format!("Data kontribusi tidak valid: {error}"))?;
+        Ok(Self {
+            zones,
+            metadata,
+            contributions,
+        })
+    }
+
+    pub fn with_data(zones: Vec<Zone>, metadata: Value) -> Self {
+        let contributions = serde_json::from_str(CONTRIBUTIONS_JSON).unwrap_or_default();
+        Self {
+            zones,
+            metadata,
+            contributions,
+        }
     }
 }
 
@@ -46,65 +68,19 @@ fn parse_zone(feature: geojson::Feature, observed_at: NaiveDate) -> Result<Zone,
     let geometry = feature
         .geometry
         .ok_or_else(|| "Feature zona tidak memiliki geometry".to_owned())?;
-    let property = |key: &str| {
-        properties
-            .get(key)
-            .ok_or_else(|| format!("Properti zona '{key}' tidak ditemukan"))
-    };
-    let string = |key: &str| {
-        property(key)?
-            .as_str()
-            .map(str::to_owned)
-            .ok_or_else(|| format!("Properti zona '{key}' harus berupa teks"))
-    };
-    let number = |key: &str| {
-        property(key)?
-            .as_f64()
-            .ok_or_else(|| format!("Properti zona '{key}' harus berupa angka"))
-    };
+    let id = properties
+        .get("id")
+        .and_then(|value| value.as_str())
+        .map(str::to_owned)
+        .or_else(|| {
+            feature.id.as_ref().map(|fid| match fid {
+                geojson::feature::Id::String(s) => s.clone(),
+                geojson::feature::Id::Number(n) => n.to_string(),
+            })
+        })
+        .ok_or_else(|| "Properti zona 'id' tidak ditemukan".to_owned())?;
 
-    let dnbr = number("dnbr")?;
-    let severity = match properties.get("predicted_severity") {
-        Some(value) => {
-            let label = value
-                .as_str()
-                .ok_or_else(|| "Properti zona 'predicted_severity' harus berupa teks".to_owned())?;
-            serde_json::from_value(serde_json::Value::String(label.to_owned()))
-                .map_err(|error| format!("Prediksi severity zona tidak valid: {error}"))?
-        }
-        None => crate::services::severity::severity(dnbr),
-    };
-    let priority = match &severity {
-        Severity::High | Severity::ModerateHigh => RestorationPriority::Priority1,
-        Severity::ModerateLow => RestorationPriority::Priority2,
-        Severity::Unburned | Severity::Low => RestorationPriority::Priority3,
-    };
-    let model_confidence = match properties.get("model_confidence") {
-        Some(value) => value
-            .as_f64()
-            .ok_or_else(|| "Properti zona 'model_confidence' harus berupa angka".to_owned())?,
-        None => 0.894,
-    };
-    let zone = Zone {
-        id: string("id")?,
-        name: string("name")?,
-        geometry,
-        area_ha: number("area_ha")?,
-        nbr_pre: number("nbr_pre")?,
-        nbr_post: number("nbr_post")?,
-        dnbr,
-        ndvi: number("ndvi")?,
-        peat_depth_m: number("peat_depth_m")?,
-        canal_distance_m: number("canal_distance_m")?,
-        water_table_cm: number("water_table_cm")?,
-        priority,
-        severity,
-        observed_at,
-        model_confidence,
-    };
-    zone.validate()
-        .map_err(|error| format!("Data zona '{}' tidak valid: {error}", zone.id))?;
-    Ok(zone)
+    parse_zone_parts(id, geometry, &properties, None, Some(observed_at))
 }
 
 #[async_trait]
@@ -114,13 +90,22 @@ impl ZoneRepository for MockZoneRepository {
     }
 
     async fn get_zone(&self, zone_id: &str) -> Result<Option<Zone>, AppError> {
-        Ok(self.zones.iter().cloned().find(|zone| zone.id == zone_id))
+        Ok(self.zones.iter().find(|zone| zone.id == zone_id).cloned())
+    }
+
+    async fn get_model_metadata(&self) -> Result<Value, AppError> {
+        Ok(self.metadata.clone())
+    }
+
+    async fn get_contributions(&self) -> Result<Value, AppError> {
+        Ok(self.contributions.clone())
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::{RestorationPriority, Severity};
 
     #[test]
     fn loads_zones_from_geojson_with_valid_coordinates() {
@@ -159,6 +144,38 @@ mod tests {
         .expect("zone should load");
         assert_eq!(zone.severity, Severity::High);
         assert_eq!(zone.priority, RestorationPriority::Priority1);
-        assert_eq!(zone.model_confidence, 0.97);
+        assert_eq!(zone.model_confidence, Some(0.97));
+    }
+
+    #[test]
+    fn handles_minimal_properties_and_null_confidence() {
+        let feature: geojson::Feature = serde_json::from_str(
+            r#"{
+                "type":"Feature",
+                "properties":{
+                    "id":"zone-min",
+                    "area_ha":12.5,
+                    "severity":"Keparahan Sedang-Rendah",
+                    "model_confidence":null,
+                    "prediction_source":"dnbr_threshold_fallback"
+                },
+                "geometry":{"type":"Polygon","coordinates":[[[114,-2],[114.01,-2],[114.01,-2.01],[114,-2.01],[114,-2]]]}
+            }"#,
+        )
+        .expect("valid feature");
+        let zone = parse_zone(
+            feature,
+            NaiveDate::from_ymd_opt(2026, 11, 23).expect("valid date"),
+        )
+        .expect("minimal zone should load without crashing");
+        assert_eq!(zone.id, "zone-min");
+        assert_eq!(zone.name, "zone-min");
+        assert_eq!(zone.model_confidence, None);
+        assert_eq!(zone.dnbr, None);
+        assert_eq!(zone.ndvi, None);
+        assert_eq!(
+            zone.prediction_source.as_deref(),
+            Some("dnbr_threshold_fallback")
+        );
     }
 }
