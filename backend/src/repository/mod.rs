@@ -8,15 +8,31 @@ use serde_json::{Map, Value};
 
 use crate::{
     error::AppError,
-    models::{RestorationPriority, Severity, Zone},
+    models::{
+        BurnEventDetail, BurnEventSummary, ImportBatchStatus, ImportParams, RestorationPriority,
+        Severity, Zone, ZoneFilter,
+    },
 };
 
 #[async_trait]
 pub trait ZoneRepository: Send + Sync {
-    async fn list_zones(&self) -> Result<Vec<Zone>, AppError>;
+    async fn list_zones(&self) -> Result<Vec<Zone>, AppError> {
+        self.list_zones_filtered(&ZoneFilter::default()).await
+    }
+    async fn list_zones_filtered(&self, filter: &ZoneFilter) -> Result<Vec<Zone>, AppError>;
     async fn get_zone(&self, zone_id: &str) -> Result<Option<Zone>, AppError>;
     async fn get_model_metadata(&self) -> Result<Value, AppError>;
     async fn get_contributions(&self) -> Result<Value, AppError>;
+    async fn list_burn_events(&self) -> Result<Vec<BurnEventSummary>, AppError>;
+    async fn get_burn_event(&self, event_id: &str) -> Result<Option<BurnEventDetail>, AppError>;
+    async fn get_burn_event_zones(&self, event_id: &str) -> Result<Vec<Zone>, AppError>;
+    async fn import_burn_events_file(
+        &self,
+        filename: String,
+        data: &[u8],
+        params: ImportParams,
+    ) -> Result<i64, AppError>;
+    async fn get_import_batch(&self, batch_id: i64) -> Result<Option<ImportBatchStatus>, AppError>;
 }
 
 pub use mock::MockZoneRepository;
@@ -123,6 +139,9 @@ pub(crate) fn parse_zone_parts(
         Some(_) => return Err("Properti zona 'class_share' harus berupa array angka".into()),
     };
 
+    let origin = opt_str("origin")?;
+    let event_id = opt_str("event_id")?;
+
     let zone = Zone {
         id,
         name,
@@ -144,6 +163,8 @@ pub(crate) fn parse_zone_parts(
         prediction_source,
         model_run_id,
         class_share,
+        origin,
+        event_id,
     };
     zone.validate()
         .map_err(|error| format!("Data zona '{}' tidak valid: {error}", zone.id))?;

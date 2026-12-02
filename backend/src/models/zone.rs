@@ -53,6 +53,10 @@ pub struct Zone {
     pub model_run_id: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub class_share: Option<Vec<f64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub event_id: Option<String>,
 }
 
 impl Zone {

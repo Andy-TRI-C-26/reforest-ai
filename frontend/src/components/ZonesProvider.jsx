@@ -26,15 +26,8 @@ export function ZonesProvider({ children }) {
     let active = true
 
     async function load() {
-      try {
-        const data = await apiGet('/zones')
-        return { zones: normalizeZones(data), source: 'api', note: '' }
-      } catch (apiError) {
-        // Backend tidak terjangkau -> pakai GeoJSON bawaan supaya UI tetap bisa dipakai.
-        const res = await fetch('/data/tumbang-nusa-zones.geojson')
-        if (!res.ok) throw apiError
-        return { zones: normalizeZones(await res.json()), source: 'local', note: apiError.message }
-      }
+      const data = await apiGet('/zones')
+      return { zones: normalizeZones(data), source: 'api', note: '' }
     }
 
     load()

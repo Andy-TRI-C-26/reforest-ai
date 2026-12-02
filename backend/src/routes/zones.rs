@@ -1,13 +1,17 @@
 use std::sync::Arc;
 
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     Json,
 };
 use geojson::{Feature, FeatureCollection};
 use serde::Serialize;
 
-use crate::{error::AppError, models::Zone, repository::ZoneRepository};
+use crate::{
+    error::AppError,
+    models::{Zone, ZoneFilter},
+    repository::ZoneRepository,
+};
 
 #[derive(Serialize)]
 struct ZoneFeatureProperties {
@@ -38,12 +42,22 @@ struct ZoneFeatureProperties {
     model_run_id: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     class_share: Option<Vec<f64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    origin: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    event_id: Option<String>,
 }
 
 pub async fn list_zones(
     State(repo): State<Arc<dyn ZoneRepository>>,
+    Query(filter): Query<ZoneFilter>,
 ) -> Result<Json<FeatureCollection>, AppError> {
-    let features = repo.list_zones().await?.into_iter().map(feature).collect();
+    let features = repo
+        .list_zones_filtered(&filter)
+        .await?
+        .into_iter()
+        .map(feature)
+        .collect();
     Ok(Json(FeatureCollection {
         bbox: None,
         features,
@@ -61,7 +75,7 @@ pub async fn get_zone(
         .ok_or(AppError::ZoneNotFound)
 }
 
-fn feature(zone: Zone) -> Feature {
+pub(crate) fn feature(zone: Zone) -> Feature {
     let severity_label = match &zone.severity {
         crate::models::Severity::Unburned => "Tidak Terbakar",
         crate::models::Severity::Low => "Keparahan Rendah",
@@ -107,6 +121,8 @@ fn feature(zone: Zone) -> Feature {
         prediction_source: zone.prediction_source,
         model_run_id: zone.model_run_id,
         class_share: zone.class_share,
+        origin: Some("seed_demo".to_owned()),
+        event_id: None,
     })
     .expect("zone properties serialize");
     Feature {

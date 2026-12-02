@@ -1,8 +1,9 @@
-mod contributions;
-mod monitoring;
-mod recommendations;
-mod scenarios;
-mod zones;
+pub(crate) mod burn_events;
+pub(crate) mod contributions;
+pub(crate) mod monitoring;
+pub(crate) mod recommendations;
+pub(crate) mod scenarios;
+pub(crate) mod zones;
 
 use std::sync::Arc;
 
@@ -34,6 +35,17 @@ pub fn router(repository: Arc<dyn ZoneRepository>, cors_origins: &[String]) -> R
         .route("/model/metadata", get(scenarios::model_metadata))
         .route("/layers/:layer_id", get(scenarios::layer_metadata))
         .route("/contributions", get(contributions::get_contributions))
+        .route("/burn-events", get(burn_events::list_burn_events))
+        .route("/burn-events/:event_id", get(burn_events::get_burn_event))
+        .route(
+            "/burn-events/:event_id/zones",
+            get(burn_events::get_burn_event_zones),
+        )
+        .route("/burn-events/import", post(burn_events::import_burn_events))
+        .route(
+            "/import-batches/:batch_id",
+            get(burn_events::get_import_batch),
+        )
         .with_state(repository);
 
     let origins = cors_origins

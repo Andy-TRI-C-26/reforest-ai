@@ -7,7 +7,7 @@ use axum::{
 
 use crate::{
     error::AppError,
-    models::{MonitoringPoint, MonitoringResponse},
+    models::{MonitoringPoint, MonitoringResponse, Zone},
     repository::ZoneRepository,
 };
 
@@ -19,6 +19,15 @@ pub async fn get_monitoring(
         .get_zone(&zone_id)
         .await?
         .ok_or(AppError::ZoneNotFound)?;
+    let res = compute_monitoring_response(&zone, repo.as_ref()).await?;
+    Ok(Json(res))
+}
+
+pub async fn compute_monitoring_response(
+    zone: &Zone,
+    repo: &dyn ZoneRepository,
+) -> Result<MonitoringResponse, AppError> {
+    let zone_id = zone.id.clone();
     let series = vec![
         ("2023 Q1", 0.61, 0.58, 0.48, 0.45),
         ("2023 Q3", 0.12, 0.16, -0.34, -0.29),
@@ -69,7 +78,7 @@ pub async fn get_monitoring(
         "Pemulihan Progresif"
     };
     let total_impacted_ha = repo.list_zones().await?.iter().map(|z| z.area_ha).sum();
-    Ok(Json(MonitoringResponse {
+    Ok(MonitoringResponse {
         zone_id,
         series,
         monthly_series,
@@ -81,5 +90,5 @@ pub async fn get_monitoring(
             .water_table_cm
             .map(|wt| (100.0 + wt / 2.0).clamp(0.0, 100.0)),
         recovery_status: recovery_status.into(),
-    }))
+    })
 }

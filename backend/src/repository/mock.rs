@@ -5,7 +5,9 @@ use serde_json::Value;
 
 use crate::{
     error::AppError,
-    models::Zone,
+    models::{
+        BurnEventDetail, BurnEventSummary, ImportBatchStatus, ImportParams, Zone, ZoneFilter,
+    },
     repository::{parse_zone_parts, ZoneRepository},
 };
 
@@ -85,8 +87,21 @@ fn parse_zone(feature: geojson::Feature, observed_at: NaiveDate) -> Result<Zone,
 
 #[async_trait]
 impl ZoneRepository for MockZoneRepository {
-    async fn list_zones(&self) -> Result<Vec<Zone>, AppError> {
-        Ok(self.zones.clone())
+    async fn list_zones_filtered(&self, filter: &ZoneFilter) -> Result<Vec<Zone>, AppError> {
+        let mut zones = self.zones.clone();
+        if let Some(ref origin) = filter.origin {
+            zones.retain(|_z| origin == "seed_demo");
+        }
+        if let Some(ref _event_id) = filter.event_id {
+            zones.retain(|_z| false);
+        }
+        if let Some(limit) = filter.limit {
+            let offset = filter.offset.unwrap_or(0) as usize;
+            let start = offset.min(zones.len());
+            let end = (start + limit as usize).min(zones.len());
+            zones = zones[start..end].to_vec();
+        }
+        Ok(zones)
     }
 
     async fn get_zone(&self, zone_id: &str) -> Result<Option<Zone>, AppError> {
@@ -99,6 +114,41 @@ impl ZoneRepository for MockZoneRepository {
 
     async fn get_contributions(&self) -> Result<Value, AppError> {
         Ok(self.contributions.clone())
+    }
+
+    async fn list_burn_events(&self) -> Result<Vec<BurnEventSummary>, AppError> {
+        Ok(vec![])
+    }
+
+    async fn get_burn_event(&self, _event_id: &str) -> Result<Option<BurnEventDetail>, AppError> {
+        Ok(None)
+    }
+
+    async fn get_burn_event_zones(&self, _event_id: &str) -> Result<Vec<Zone>, AppError> {
+        Ok(vec![])
+    }
+
+    async fn import_burn_events_file(
+        &self,
+        _filename: String,
+        _data: &[u8],
+        _params: ImportParams,
+    ) -> Result<i64, AppError> {
+        Ok(1)
+    }
+
+    async fn get_import_batch(&self, batch_id: i64) -> Result<Option<ImportBatchStatus>, AppError> {
+        Ok(Some(ImportBatchStatus {
+            id: batch_id,
+            filename: "mock.geojson".to_owned(),
+            sha256: "mockhash".to_owned(),
+            uploaded_at: chrono::Utc::now(),
+            status: "done".to_owned(),
+            rows_total: 1,
+            rows_ok: 1,
+            rows_rejected: 0,
+            params: serde_json::json!({}),
+        }))
     }
 }
 

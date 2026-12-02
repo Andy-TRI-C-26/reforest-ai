@@ -148,6 +148,8 @@ async fn trained_pipeline_output_preserves_new_and_legacy_fields() {
         prediction_source: Some("random_forest".into()),
         model_run_id: Some(7),
         class_share: Some(vec![0.02, 0.08, 0.15, 0.65, 0.10]),
+        origin: Some("seed_demo".into()),
+        event_id: None,
     };
     let metadata = json!({
         "model": "Random Forest",
@@ -247,6 +249,8 @@ async fn fallback_not_trained_passes_null_metrics_without_faking() {
         prediction_source: Some("dnbr_threshold_fallback".into()),
         model_run_id: Some(8),
         class_share: None,
+        origin: Some("seed_demo".into()),
+        event_id: None,
     };
     let metadata = json!({
         "model": "Random Forest",
@@ -316,6 +320,36 @@ async fn fallback_not_trained_passes_null_metrics_without_faking() {
 }
 
 #[tokio::test]
+async fn static_export_generation_works() {
+    let tmp_dir = std::env::temp_dir().join("reforest_static_test");
+    let _ = tokio::fs::remove_dir_all(&tmp_dir).await;
+    let repo = Arc::new(MockZoneRepository::new().expect("mock repo"));
+
+    reforest_backend::services::static_export::generate_static(
+        repo,
+        tmp_dir.to_str().unwrap(),
+        "tree",
+    )
+    .await
+    .expect("static export should succeed");
+
+    let manifest_path = tmp_dir.join("manifest.json");
+    assert!(manifest_path.exists());
+
+    let manifest_content = tokio::fs::read_to_string(&manifest_path)
+        .await
+        .expect("read manifest");
+    let manifest_json: Value =
+        serde_json::from_str(&manifest_content).expect("parse manifest json");
+    assert_eq!(manifest_json["schema_version"], "1.0");
+    assert!(manifest_json["files"]["api/zones.json"].is_object());
+
+    let zones_json_path = tmp_dir.join("api/zones.json");
+    assert!(zones_json_path.exists());
+    let _ = tokio::fs::remove_dir_all(&tmp_dir).await;
+}
+
+#[tokio::test]
 async fn empty_tables_return_clean_empty_responses() {
     let app = app(Arc::new(MockZoneRepository::with_data(
         vec![],
@@ -379,6 +413,8 @@ async fn minimal_zone_without_spectral_fields_does_not_crash() {
         prediction_source: Some("dnbr_threshold_fallback".into()),
         model_run_id: None,
         class_share: None,
+        origin: Some("seed_demo".into()),
+        event_id: None,
     };
     let app = app(Arc::new(MockZoneRepository::with_data(
         vec![zone],
