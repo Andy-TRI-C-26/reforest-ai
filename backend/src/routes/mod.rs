@@ -1,8 +1,10 @@
+pub(crate) mod analytics;
 pub(crate) mod burn_events;
 pub(crate) mod contributions;
 pub(crate) mod monitoring;
 pub(crate) mod recommendations;
 pub(crate) mod scenarios;
+pub(crate) mod terrain;
 pub(crate) mod zones;
 
 use std::sync::Arc;
@@ -24,6 +26,10 @@ pub fn router(repository: Arc<dyn ZoneRepository>, cors_origins: &[String]) -> R
         .route("/zones", get(zones::list_zones))
         .route("/zones/:zone_id", get(zones::get_zone))
         .route(
+            "/zones/:zone_id/predictions",
+            get(analytics::zone_predictions),
+        )
+        .route(
             "/zones/:zone_id/monitoring",
             get(monitoring::get_monitoring),
         )
@@ -33,7 +39,18 @@ pub fn router(repository: Arc<dyn ZoneRepository>, cors_origins: &[String]) -> R
         )
         .route("/scenarios", post(scenarios::create_scenario))
         .route("/model/metadata", get(scenarios::model_metadata))
+        .route("/model/runs", get(analytics::model_runs))
+        .route("/severity-contours", get(analytics::severity_contours))
+        .route("/hotspots", get(analytics::hotspots))
+        .route(
+            "/burned-area-reference",
+            get(analytics::burned_area_reference),
+        )
         .route("/layers/:layer_id", get(scenarios::layer_metadata))
+        .route(
+            "/terrain/:zone_id/elevation",
+            get(terrain::elevation_heatmap),
+        )
         .route("/contributions", get(contributions::get_contributions))
         .route("/burn-events", get(burn_events::list_burn_events))
         .route("/burn-events/:event_id", get(burn_events::get_burn_event))

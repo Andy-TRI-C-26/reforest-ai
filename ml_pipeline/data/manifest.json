@@ -1,0 +1,62 @@
+{
+  "aoi_coordinates": [
+    [
+      [
+        114.04557015761662,
+        -2.3805672378363734
+      ],
+      [
+        114.13998673800366,
+        -2.3805672378363734
+      ],
+      [
+        114.13998673800366,
+        -2.281689395446745
+      ],
+      [
+        114.04557015761662,
+        -2.281689395446745
+      ],
+      [
+        114.04557015761662,
+        -2.3805672378363734
+      ]
+    ]
+  ],
+  "crs": "EPSG:4326",
+  "fire_end": "2026-08-23",
+  "fire_start": "2026-07-23",
+  "options": {
+    "climate": true,
+    "dem": true,
+    "hotspots": true,
+    "sentinel1": true
+  },
+  "post_end": "2026-12-20",
+  "post_start": "2026-09-22",
+  "pre_end": "2026-07-22",
+  "pre_start": "2026-04-24",
+  "resolutions_m": {
+    "burned_area_ref": 500,
+    "climate": 5566,
+    "dem": 30,
+    "hotspots": 1000,
+    "sentinel1": 20,
+    "sentinel2": 20
+  },
+  "s1_post_count": 0,
+  "s1_pre_count": 0,
+  "s2_post_count": 17,
+  "s2_pre_count": 24,
+  "scale_m": 20,
+  "sources": [
+    "COPERNICUS/S2_SR_HARMONIZED",
+    "GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED",
+    "COPERNICUS/S1_GRD",
+    "USGS/SRTMGL1_003",
+    "UCSB-CHG/CHIRPS/DAILY",
+    "ECMWF/ERA5_LAND/DAILY_AGGR",
+    "MODIS/061/MCD64A1",
+    "NASA/VIIRS/002/VNP14A1"
+  ]
+}

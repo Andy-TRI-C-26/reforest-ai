@@ -40,6 +40,9 @@ services:
       CORS_ORIGINS: http://localhost,http://127.0.0.1,http://localhost:80
       RUST_LOG: reforest_backend=info,tower_http=info
       DATABASE_URL: postgresql://reforest:reforest@postgres:5432/reforest
+      TERRAIN_DATA_DIR: /app/backend/data/terrain
+    volumes:
+      - ./backend/data:/app/backend/data
     depends_on:
       postgres:
         condition: service_healthy

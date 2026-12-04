@@ -9,3 +9,5 @@ next-env.d.ts
 target/
 *.tif
 graphify-out/
+__pycache__
+backend/data/terrain/

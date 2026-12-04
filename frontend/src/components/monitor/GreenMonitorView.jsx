@@ -68,7 +68,7 @@ export default function GreenMonitorView() {
   const baseline = points.at(-1)?.baseline_ndvi
 
   const rows = [...zones]
-    .sort((a, b) => a.ndvi - b.ndvi)
+    .sort((a, b) => (a.ndvi ?? 999) - (b.ndvi ?? 999))
     .map((z) => ({ ...z, mon: monitoring[z.id] }))
   const statusCounts = STATUSES.map((s) => ({
     ...s,
@@ -105,8 +105,8 @@ export default function GreenMonitorView() {
       {mon && (
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Ringkasan zona terpilih">
           <Stat label="Total area terdampak" value={`${mon.total_impacted_ha.toLocaleString('id-ID', { maximumFractionDigits: 1 })} Ha`} />
-          <Stat label="Pemulihan kanopi" value={`${mon.canopy_recovery_percent}%`} />
-          <Stat label="Indeks kesehatan gambut" value={mon.peat_health_index.toFixed(1)} />
+          <Stat label="Pemulihan kanopi" value={mon.canopy_recovery_percent != null ? `${mon.canopy_recovery_percent}%` : '—'} />
+          <Stat label="Indeks kesehatan gambut" value={mon.peat_health_index != null ? mon.peat_health_index.toFixed(1) : '—'} />
           <Stat label="Status pemulihan" value={<Badge tone={statusStyle(mon.recovery_status).tone} dot={statusStyle(mon.recovery_status).dot}>{mon.recovery_status}</Badge>} />
         </section>
       )}
@@ -198,11 +198,11 @@ export default function GreenMonitorView() {
                       <button onClick={() => setSelected(z.id)} className="block text-left font-medium hover:underline">{z.name}</button>
                       <span className="font-mono text-xs text-outline">{z.id} · {z.area} Ha</span>
                     </td>
-                    <td className="px-3 py-3 font-mono">{z.ndvi.toFixed(2)}</td>
-                    <td className="px-3 py-3 font-mono">{z.nbrPre.toFixed(2)} → {z.nbrPost.toFixed(2)}</td>
-                    <td className="px-3 py-3 font-mono text-hydro">{z.watertable} cm</td>
-                    <td className="px-3 py-3 font-mono">{z.mon ? `${z.mon.canopy_recovery_percent}%` : '—'}</td>
-                    <td className="px-3 py-3 font-mono">{z.mon ? z.mon.peat_health_index.toFixed(1) : '—'}</td>
+                    <td className="px-3 py-3 font-mono">{z.ndvi != null ? z.ndvi.toFixed(2) : '—'}</td>
+                    <td className="px-3 py-3 font-mono">{z.nbrPre != null && z.nbrPost != null ? `${z.nbrPre.toFixed(2)} → ${z.nbrPost.toFixed(2)}` : '—'}</td>
+                    <td className="px-3 py-3 font-mono text-hydro">{z.watertable != null ? `${z.watertable} cm` : '—'}</td>
+                    <td className="px-3 py-3 font-mono">{z.mon?.canopy_recovery_percent != null ? `${z.mon.canopy_recovery_percent}%` : '—'}</td>
+                    <td className="px-3 py-3 font-mono">{z.mon?.peat_health_index != null ? z.mon.peat_health_index.toFixed(1) : '—'}</td>
                     <td className="px-5 py-3">
                       {z.mon ? <Badge tone={st.tone} dot={st.dot}>{z.mon.recovery_status}</Badge> : '—'}
                     </td>

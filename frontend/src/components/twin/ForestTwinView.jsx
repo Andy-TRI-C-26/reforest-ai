@@ -27,6 +27,9 @@ export default function ForestTwinView() {
   const zone = zones.find((z) => z.id === selected) ?? zones[0]
   const live = source === 'api'
   const { data: rec } = useApi(live && zone ? `/zones/${zone.id}/recommendation` : null)
+  const { data: terrainHeatmap, error: terrainError } = useApi(
+    live && zone ? `/terrain/${encodeURIComponent(zone.id)}/elevation` : null,
+  )
 
   // Nilai skenario dihitung backend (POST /api/scenarios). Jeda singkat agar geser slider tidak membanjiri API.
   useEffect(() => {
@@ -51,7 +54,7 @@ export default function ForestTwinView() {
 
   return (
     <section className="relative isolate min-h-[760px] flex-1 overflow-hidden bg-map text-white lg:min-h-0">
-      <div className="absolute inset-0">{zone && <GambutScene zone={zone} scenario={scenario} />}</div>
+      <div className="absolute inset-0">{zone && <GambutScene zone={zone} scenario={scenario} terrainHeatmap={terrainHeatmap} />}</div>
 
       <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="pointer-events-auto max-w-xl rounded-lg border border-panel-line bg-panel/90 p-4 backdrop-blur">
@@ -61,6 +64,14 @@ export default function ForestTwinView() {
           </p>
           <h1 className="mt-1 font-display text-lg font-semibold leading-snug">Tahun {year}</h1>
           {!live && <p className="mt-1 text-sm text-warn">Simulasi membutuhkan backend, yang saat ini tidak terjangkau.</p>}
+          {terrainHeatmap && (
+            <p className="mt-1 text-xs text-panel-muted">
+              Relief DEM {terrainHeatmap.min_elevation_m.toFixed(1)}–{terrainHeatmap.max_elevation_m.toFixed(1)} m
+            </p>
+          )}
+          {live && terrainError && (
+            <p className="mt-1 text-xs text-warn">Raster elevasi belum tersedia untuk zona ini; permukaan ilustratif digunakan.</p>
+          )}
           {sim.error && <p role="alert" className="mt-1 text-sm text-danger">{sim.error}</p>}
           {rec && (
             <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -79,10 +90,10 @@ export default function ForestTwinView() {
           )}
         </div>
         <div className="pointer-events-auto grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Metric label="Tinggi muka air" value={scenario ? `${scenario.water_table_cm.toFixed(1)} cm` : dash} className="text-sky-400" />
-          <Metric label="Pemulihan kanopi" value={scenario ? `${scenario.canopy_recovery_percent.toFixed(0)}%` : dash} className="text-forest" />
-          <Metric label="Serapan karbon" value={scenario ? `${scenario.carbon_sequestration_t_per_ha.toFixed(1)} tC/Ha` : dash} className="text-white" />
-          <Metric label="Pohon restorasi" value={scenario ? scenario.restored_tree_count : dash} className="text-white" />
+          <Metric label="Tinggi muka air" value={scenario?.water_table_cm != null ? `${scenario.water_table_cm.toFixed(1)} cm` : dash} className="text-sky-400" />
+          <Metric label="Pemulihan kanopi" value={scenario?.canopy_recovery_percent != null ? `${scenario.canopy_recovery_percent.toFixed(0)}%` : dash} className="text-forest" />
+          <Metric label="Serapan karbon" value={scenario?.carbon_sequestration_t_per_ha != null ? `${scenario.carbon_sequestration_t_per_ha.toFixed(1)} tC/Ha` : dash} className="text-white" />
+          <Metric label="Pohon restorasi" value={scenario?.restored_tree_count ?? dash} className="text-white" />
         </div>
       </div>
 

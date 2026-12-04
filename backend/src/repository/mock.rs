@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use chrono::NaiveDate;
+use chrono::{Datelike, NaiveDate};
 use geojson::GeoJson;
 use serde_json::Value;
 
@@ -14,12 +14,14 @@ use crate::{
 const ZONES_GEOJSON: &str = include_str!("../../data/tumbang-nusa-zones.geojson");
 const MODEL_METADATA_JSON: &str = include_str!("../../data/model_metadata.json");
 const CONTRIBUTIONS_JSON: &str = include_str!("../../data/contributions.json");
+const BURN_EVENTS_JSON: &str = include_str!("../../data/burn_events.json");
 
 #[derive(Clone)]
 pub struct MockZoneRepository {
     zones: Vec<Zone>,
     metadata: Value,
     contributions: Value,
+    burn_events: Vec<BurnEventDetail>,
 }
 
 impl MockZoneRepository {
@@ -46,10 +48,13 @@ impl MockZoneRepository {
             .map_err(|error| format!("Metadata model tidak valid: {error}"))?;
         let contributions: Value = serde_json::from_str(CONTRIBUTIONS_JSON)
             .map_err(|error| format!("Data kontribusi tidak valid: {error}"))?;
+        let burn_events: Vec<BurnEventDetail> = serde_json::from_str(BURN_EVENTS_JSON)
+            .map_err(|error| format!("Data burn_events tidak valid: {error}"))?;
         Ok(Self {
             zones,
             metadata,
             contributions,
+            burn_events,
         })
     }
 
@@ -59,7 +64,13 @@ impl MockZoneRepository {
             zones,
             metadata,
             contributions,
+            burn_events: vec![],
         }
+    }
+
+    pub fn with_burn_events(mut self, burn_events: Vec<BurnEventDetail>) -> Self {
+        self.burn_events = burn_events;
+        self
     }
 }
 
@@ -85,15 +96,58 @@ fn parse_zone(feature: geojson::Feature, observed_at: NaiveDate) -> Result<Zone,
     parse_zone_parts(id, geometry, &properties, None, Some(observed_at))
 }
 
+fn geometry_intersects_bbox(geometry: &geojson::Geometry, bbox: (f64, f64, f64, f64)) -> bool {
+    let (min_lon, min_lat, max_lon, max_lat) = bbox;
+    let mut g_min_lon = f64::INFINITY;
+    let mut g_min_lat = f64::INFINITY;
+    let mut g_max_lon = f64::NEG_INFINITY;
+    let mut g_max_lat = f64::NEG_INFINITY;
+
+    let mut visit_coords = |coords: &[f64]| {
+        if coords.len() >= 2 {
+            g_min_lon = g_min_lon.min(coords[0]);
+            g_max_lon = g_max_lon.max(coords[0]);
+            g_min_lat = g_min_lat.min(coords[1]);
+            g_max_lat = g_max_lat.max(coords[1]);
+        }
+    };
+
+    match &geometry.value {
+        geojson::Value::Point(pt) => visit_coords(pt),
+        geojson::Value::Polygon(rings) => {
+            for pt in rings.iter().flatten() {
+                visit_coords(pt);
+            }
+        }
+        geojson::Value::MultiPolygon(polys) => {
+            for pt in polys.iter().flatten().flatten() {
+                visit_coords(pt);
+            }
+        }
+        _ => return true,
+    }
+
+    if !g_min_lon.is_finite() {
+        return false;
+    }
+    g_max_lon >= min_lon && g_min_lon <= max_lon && g_max_lat >= min_lat && g_min_lat <= max_lat
+}
+
 #[async_trait]
 impl ZoneRepository for MockZoneRepository {
     async fn list_zones_filtered(&self, filter: &ZoneFilter) -> Result<Vec<Zone>, AppError> {
         let mut zones = self.zones.clone();
         if let Some(ref origin) = filter.origin {
-            zones.retain(|_z| origin == "seed_demo");
+            zones.retain(|z| z.origin.as_deref().unwrap_or("seed_demo") == origin);
         }
-        if let Some(ref _event_id) = filter.event_id {
-            zones.retain(|_z| false);
+        if let Some(ref event_id) = filter.event_id {
+            zones.retain(|z| z.event_id.as_deref() == Some(event_id.as_str()));
+        }
+        if let Some(year) = filter.year {
+            zones.retain(|z| z.observed_at.is_some_and(|d| d.year() == year));
+        }
+        if let Some(bbox) = filter.bbox {
+            zones.retain(|z| geometry_intersects_bbox(&z.geometry, bbox));
         }
         if let Some(limit) = filter.limit {
             let offset = filter.offset.unwrap_or(0) as usize;
@@ -117,15 +171,32 @@ impl ZoneRepository for MockZoneRepository {
     }
 
     async fn list_burn_events(&self) -> Result<Vec<BurnEventSummary>, AppError> {
-        Ok(vec![])
+        Ok(self
+            .burn_events
+            .iter()
+            .map(|e| BurnEventSummary {
+                id: e.id.clone(),
+                area_ha: e.area_ha,
+                fire_start: e.fire_start,
+                fire_end: e.fire_end,
+                year: e.year,
+                source: e.source.clone(),
+                created_at: e.created_at,
+            })
+            .collect())
     }
 
-    async fn get_burn_event(&self, _event_id: &str) -> Result<Option<BurnEventDetail>, AppError> {
-        Ok(None)
+    async fn get_burn_event(&self, event_id: &str) -> Result<Option<BurnEventDetail>, AppError> {
+        Ok(self.burn_events.iter().find(|e| e.id == event_id).cloned())
     }
 
-    async fn get_burn_event_zones(&self, _event_id: &str) -> Result<Vec<Zone>, AppError> {
-        Ok(vec![])
+    async fn get_burn_event_zones(&self, event_id: &str) -> Result<Vec<Zone>, AppError> {
+        Ok(self
+            .zones
+            .iter()
+            .filter(|z| z.event_id.as_deref() == Some(event_id))
+            .cloned()
+            .collect())
     }
 
     async fn import_burn_events_file(

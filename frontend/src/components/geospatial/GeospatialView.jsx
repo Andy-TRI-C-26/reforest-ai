@@ -20,6 +20,7 @@ const LAYERS = [
   { id: 'dnbr', label: 'Keparahan (dNBR)' },
   { id: 'ndvi', label: 'NDVI (kerapatan vegetasi)' },
   { id: 'priority', label: 'Prioritas restorasi' },
+  { id: 'elevation', label: 'Elevasi (heatmap)' },
 ]
 const PRIORITIES = [
   { code: 'PRIORITY_1', label: 'Prioritas 1 - Kritis' },
@@ -44,8 +45,11 @@ function Kpi({ icon: Icon, iconClass, label, value, valueClass = '', sub }) {
 
 // Metadata model dari GET /api/model/metadata. Hanya field yang ada yang ditampilkan.
 function ModelSummary({ source }) {
-  const { data } = useApi(source === 'api' ? '/model/metadata' : null)
-  if (!data) return null
+  const { data, error: metadataError } = useApi(source === 'api' ? '/model/metadata' : null)
+  const { data: runs, error: runsError } = useApi(source === 'api' ? '/model/runs' : null)
+  if (!data) {
+    return metadataError ? <p className="border-t border-panel-line pt-3 text-xs text-danger">{metadataError}</p> : null
+  }
   const features = Array.isArray(data.feature_importance) ? data.feature_importance : []
   return (
     <div className="space-y-2 border-t border-panel-line pt-3 text-xs">
@@ -61,7 +65,7 @@ function ModelSummary({ source }) {
           {features.map((f) => (
             <li key={f.feature}>
               <div className="flex justify-between text-panel-muted">
-                <span>{f.feature}</span>
+                <span>{f.feature}{f.feature_group ? ` · ${f.feature_group}` : ''}</span>
                 <span className="font-mono">{Number(f.importance).toFixed(2)}</span>
               </div>
               <div className="mt-0.5 h-1 rounded-full bg-panel-line">
@@ -71,12 +75,31 @@ function ModelSummary({ source }) {
           ))}
         </ul>
       )}
+      {Array.isArray(runs) && runs.length > 0 && (
+        <div className="border-t border-panel-line pt-2">
+          <h4 className="mb-1 font-semibold">Riwayat model</h4>
+          <ul className="space-y-1 text-panel-muted">
+            {runs.slice(0, 3).map((run) => (
+              <li key={run.id} className="flex justify-between gap-2">
+                <span>Run #{run.id} · {run.status}</span>
+                <time>{new Date(run.created_at).toLocaleDateString('id-ID')}</time>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {runsError && <p className="text-xs text-danger">{runsError}</p>}
     </div>
   )
 }
 
-function LayerPanel({ layer, setLayer, tileOn, setTileOn, opacity, setOpacity, source, observedAt }) {
-  const legend = legendFor(layer, SEVERITY_CLASSES, PRIORITIES)
+function LayerPanel({
+  layer, setLayer, tileOn, setTileOn, opacity, setOpacity, source, observedAt,
+  showContours, setShowContours, showHotspots, setShowHotspots,
+  showBurnedArea, setShowBurnedArea, contourCount, hotspotCount, burnedAreaCount, overlayError,
+  elevationHeatmap,
+}) {
+  const legend = legendFor(layer, SEVERITY_CLASSES, PRIORITIES, elevationHeatmap)
   return (
     <aside
       aria-label="Kontrol layer dan model"
@@ -117,6 +140,24 @@ function LayerPanel({ layer, setLayer, tileOn, setTileOn, opacity, setOpacity, s
         ))}
       </fieldset>
 
+      <fieldset className="space-y-1.5 border-t border-panel-line pt-3">
+        <legend className="text-xs font-semibold">Analisis model</legend>
+        {[
+          [showContours, setShowContours, 'Kontur keparahan', contourCount],
+          [showHotspots, setShowHotspots, 'Hotspot kebakaran', hotspotCount],
+          [showBurnedArea, setShowBurnedArea, 'Referensi area terbakar', burnedAreaCount],
+        ].map(([checked, setChecked, label, count]) => (
+          <label key={label} className="flex cursor-pointer items-center justify-between gap-2 text-xs">
+            <span className="flex items-center gap-2">
+              <input type="checkbox" checked={checked} onChange={(event) => setChecked(event.target.checked)} className="accent-forest" />
+              {label}
+            </span>
+            {checked && <span className="font-mono text-panel-muted">{count ?? '…'}</span>}
+          </label>
+        ))}
+        {overlayError && <p className="text-xs text-danger">{overlayError}</p>}
+      </fieldset>
+
       <div className="space-y-1.5 border-t border-panel-line pt-3">
         <h3 className="text-xs font-semibold">{legend.title}</h3>
         {legend.rows.map((row) => (
@@ -146,6 +187,15 @@ function Row({ label, children }) {
 
 function Inspector({ zone, source, onFocus, onRecommend }) {
   const { data: mon } = useApi(source === 'api' ? `/zones/${zone.id}/monitoring` : null)
+  const { data: history, loading: historyLoading, error: historyError } = useApi(
+    source === 'api' ? `/zones/${zone.id}/predictions` : null,
+  )
+  const featureStats = Object.entries(zone.featureMeans ?? {}).filter(
+    ([name, stats]) => !['elevation_m', 'slope_deg'].includes(name) && Number.isFinite(stats?.mean),
+  )
+  const classAreas = Object.entries(zone.areaByClassHa ?? {}).filter(
+    ([, area]) => Number.isFinite(Number(area)),
+  )
   return (
     <aside
       aria-label="Detail zona terpilih"
@@ -171,39 +221,118 @@ function Inspector({ zone, source, onFocus, onRecommend }) {
         <div className="flex flex-wrap gap-2">
           <Badge tone={zone.tone} dot={zone.severityColor}>{zone.severity}</Badge>
           <Badge tone={priorityTone(zone.priorityCode)}>{zone.priorityLabel}</Badge>
-          <Badge tone="hydro" dot="#0284C7">TMAT {zone.watertable} cm</Badge>
+          <Badge tone="hydro" dot="#0284C7">TMAT {zone.watertable != null ? `${zone.watertable} cm` : '—'}</Badge>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-md border border-panel-line bg-black/20 p-3">
             <p className="text-xs text-panel-muted">Nilai dNBR</p>
-            <p className={`font-mono text-xl font-bold ${zone.high ? 'text-danger' : 'text-warn'}`}>+{zone.dnbr.toFixed(2)}</p>
+            <p className={`font-mono text-xl font-bold ${zone.high ? 'text-danger' : 'text-warn'}`}>
+              {zone.dnbr != null ? `${zone.dnbr >= 0 ? '+' : ''}${zone.dnbr.toFixed(2)}` : '—'}
+            </p>
           </div>
           <div className="rounded-md border border-panel-line bg-black/20 p-3">
             <p className="text-xs text-panel-muted">NDVI pascabakar</p>
-            <p className="font-mono text-xl font-bold text-warn">{zone.ndvi.toFixed(2)}</p>
+            <p className="font-mono text-xl font-bold text-warn">{zone.ndvi != null ? zone.ndvi.toFixed(2) : '—'}</p>
           </div>
         </div>
 
         <div className="rounded-md border border-panel-line bg-black/20 p-3">
-          <h3 className="mb-2 text-xs font-semibold">Kondisi gambut &amp; hidrologi</h3>
+          <h3 className="mb-2 text-xs font-semibold">Kondisi gambut, topografi &amp; hidrologi</h3>
           <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 text-xs">
-            <Row label="NBR pra → pasca">{zone.nbrPre.toFixed(2)} → {zone.nbrPost.toFixed(2)}</Row>
-            <Row label="Kedalaman gambut">{zone.depth.toFixed(1)} m</Row>
-            <Row label="Jarak ke kanal">{zone.distance} m</Row>
+            <Row label="NBR pra → pasca">{zone.nbrPre != null && zone.nbrPost != null ? `${zone.nbrPre.toFixed(2)} → ${zone.nbrPost.toFixed(2)}` : '—'}</Row>
+            <Row label="Kedalaman gambut">{zone.depth != null ? `${zone.depth.toFixed(1)} m` : '—'}</Row>
+            <Row label="Jarak ke kanal">{zone.distance != null ? `${zone.distance} m` : '—'}</Row>
+            {zone.elevationM != null && <Row label="Elevasi">Heatmap per piksel</Row>}
+            {zone.rainPostMm != null && <Row label="Hujan pascabakar">{zone.rainPostMm.toFixed(0)} mm</Row>}
             {mon && (
               <>
-                <Row label="Indeks kesehatan gambut">{mon.peat_health_index.toFixed(1)}</Row>
-                <Row label="Pemulihan kanopi">{mon.canopy_recovery_percent}%</Row>
+                <Row label="Indeks kesehatan gambut">{mon.peat_health_index != null ? mon.peat_health_index.toFixed(1) : '—'}</Row>
+                <Row label="Pemulihan kanopi">{mon.canopy_recovery_percent != null ? `${mon.canopy_recovery_percent}%` : '—'}</Row>
               </>
             )}
           </dl>
           {mon && <p className="mt-2 text-xs text-panel-muted">Status: {mon.recovery_status}</p>}
         </div>
 
+        {(featureStats.length > 0 || classAreas.length > 0 || zone.classProbabilities) && (
+          <div className="space-y-3 rounded-md border border-panel-line bg-black/20 p-3">
+            <h3 className="text-xs font-semibold">Analisis model per zona</h3>
+            {zone.severityClass != null && (
+              <p className="text-xs text-panel-muted">
+                Kelas {zone.severityClass} · {zone.pixelCount?.toLocaleString('id-ID') ?? '—'} piksel
+                {zone.lastRunId != null && ` · run #${zone.lastRunId}`}
+              </p>
+            )}
+            {classAreas.length > 0 && (
+              <div>
+                <h4 className="mb-1 text-xs text-panel-muted">Luas per kelas (ha)</h4>
+                <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs">
+                  {classAreas.map(([classId, area]) => (
+                    <Row key={classId} label={SEVERITY_CLASSES[Number(classId)]?.short ?? `Kelas ${classId}`}>
+                      {Number(area).toLocaleString('id-ID', { maximumFractionDigits: 2 })}
+                    </Row>
+                  ))}
+                </dl>
+              </div>
+            )}
+            {zone.classProbabilities && Object.keys(zone.classProbabilities).length > 0 && (
+              <div>
+                <h4 className="mb-1 text-xs text-panel-muted">Probabilitas kelas</h4>
+                <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs">
+                  {Object.entries(zone.classProbabilities).map(([classId, probability]) => (
+                    <Row key={classId} label={SEVERITY_CLASSES[Number(classId)]?.short ?? `Kelas ${classId}`}>
+                      {(Number(probability) * 100).toFixed(1)}%
+                    </Row>
+                  ))}
+                </dl>
+              </div>
+            )}
+            {featureStats.length > 0 && (
+              <div>
+                <h4 className="mb-1 text-xs text-panel-muted">Rata-rata ± standar deviasi fitur</h4>
+                <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs">
+                  {featureStats.map(([name, stats]) => (
+                    <Row key={name} label={name}>
+                      {Number(stats.mean).toFixed(3)} ± {Number.isFinite(stats.std) ? Number(stats.std).toFixed(3) : '—'}
+                    </Row>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="rounded-md border border-panel-line bg-black/20 p-3">
+          <h3 className="mb-2 text-xs font-semibold">Riwayat prediksi zona</h3>
+          {historyLoading && <p className="text-xs text-panel-muted">Memuat riwayat…</p>}
+          {historyError && <p className="text-xs text-danger">{historyError}</p>}
+          {!historyLoading && !historyError && (!Array.isArray(history) || history.length === 0) && (
+            <p className="text-xs text-panel-muted">Belum ada riwayat prediksi tersimpan.</p>
+          )}
+          {Array.isArray(history) && history.length > 0 && (
+            <ol className="space-y-2 text-xs">
+              {history.slice(0, 5).map((prediction) => (
+                <li key={prediction.id} className="flex justify-between gap-3 border-b border-panel-line pb-1.5 last:border-0">
+                  <span>
+                    <span className="block font-medium">{prediction.severity_label ?? `Kelas ${prediction.predicted_class}`}</span>
+                    <span className="text-panel-muted">
+                      Run #{prediction.run_id ?? '—'} · {prediction.created_at ? new Date(prediction.created_at).toLocaleString('id-ID') : '—'}
+                    </span>
+                  </span>
+                  <span className="whitespace-nowrap font-mono">
+                    {prediction.confidence != null ? `${(prediction.confidence * 100).toFixed(1)}%` : '—'}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+
         <p className="text-xs text-panel-muted">
           Observasi {formatDate(zone.observedAt)}
           {zone.confidence != null && ` · keyakinan model ${(zone.confidence * 100).toFixed(1)}%`}
+          {zone.eventId && ` · ${zone.eventId}`}
         </p>
       </div>
 
@@ -227,13 +356,28 @@ export default function GeospatialView() {
   const [opacity, setOpacity] = useState(85)
   const [tileOn, setTileOn] = useState(true)
   const [focusTick, setFocusTick] = useState(0)
+  const [showContours, setShowContours] = useState(false)
+  const [showHotspots, setShowHotspots] = useState(false)
+  const [showBurnedArea, setShowBurnedArea] = useState(false)
+  const { data: contours, error: contourError } = useApi(source === 'api' && showContours ? '/severity-contours' : null)
+  const { data: hotspots, error: hotspotError } = useApi(source === 'api' && showHotspots ? '/hotspots?limit=1000' : null)
+  const { data: burnedArea, error: burnedAreaError } = useApi(source === 'api' && showBurnedArea ? '/burned-area-reference?limit=1000' : null)
 
   const zone = zones.find((z) => z.id === selected) ?? zones[0]
+  const {
+    data: elevationHeatmap,
+    error: elevationHeatmapError,
+  } = useApi(source === 'api' && layer === 'elevation' && zone
+    ? `/terrain/${encodeURIComponent(zone.id)}/elevation`
+    : null)
   const totalArea = zones.reduce((sum, z) => sum + z.area, 0)
   const highCount = zones.filter((z) => z.high).length
   const criticalCount = zones.filter((z) => z.critical).length
   const priority1 = zones.filter((z) => z.priorityCode === 'PRIORITY_1').length
-  const avgNdvi = zones.reduce((sum, z) => sum + z.ndvi, 0) / (zones.length || 1)
+  const ndviZones = zones.filter((z) => z.ndvi != null)
+  const avgNdvi = ndviZones.length
+    ? ndviZones.reduce((sum, z) => sum + z.ndvi, 0) / ndviZones.length
+    : null
 
   return (
     <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
@@ -250,7 +394,7 @@ export default function GeospatialView() {
           />
           <Kpi
             icon={Sprout} iconClass="text-forest" label="Rata-rata NDVI pasca"
-            value={avgNdvi.toFixed(2)} sub="pascabakar"
+            value={avgNdvi != null ? avgNdvi.toFixed(2) : '—'} sub="pascabakar"
           />
           <Kpi
             icon={Droplet} iconClass="text-hydro" label="Prioritas 1 restorasi"
@@ -262,12 +406,21 @@ export default function GeospatialView() {
           <ZoneMap
             zones={zones} selected={zone?.id} onSelect={setSelected} layer={layer}
             tileOpacity={tileOn ? opacity / 100 : 0.3} focusTick={focusTick}
+            contours={contours} hotspots={hotspots} burnedArea={burnedArea}
+            elevationHeatmap={elevationHeatmap}
           />
         </div>
 
         <LayerPanel
           layer={layer} setLayer={setLayer} tileOn={tileOn} setTileOn={setTileOn}
           opacity={opacity} setOpacity={setOpacity} source={source} observedAt={zone?.observedAt}
+          showContours={showContours} setShowContours={setShowContours}
+          showHotspots={showHotspots} setShowHotspots={setShowHotspots}
+          showBurnedArea={showBurnedArea} setShowBurnedArea={setShowBurnedArea}
+          contourCount={contours?.features?.length} hotspotCount={hotspots?.features?.length}
+          burnedAreaCount={burnedArea?.features?.length}
+          overlayError={elevationHeatmapError || contourError || hotspotError || burnedAreaError}
+          elevationHeatmap={elevationHeatmap}
         />
       </section>
 

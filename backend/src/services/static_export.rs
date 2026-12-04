@@ -1,7 +1,7 @@
 use chrono::Utc;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tokio::fs;
 
@@ -46,6 +46,35 @@ async fn write_static_file(
     Ok(())
 }
 
+async fn load_terrain_heatmaps() -> Result<Vec<(String, Value)>, Box<dyn std::error::Error>> {
+    let data_dir = std::env::var_os("TERRAIN_DATA_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/terrain"));
+    let manifest = match fs::read(data_dir.join("manifest.json")).await {
+        Ok(content) => serde_json::from_slice::<Value>(&content)?,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(error.into()),
+    };
+    let mut heatmaps = Vec::new();
+    if let Some(zones) = manifest.get("zones").and_then(Value::as_object) {
+        for (zone_id, filename) in zones {
+            if !zone_id
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
+            {
+                continue;
+            }
+            let expected_filename = format!("elevation_{zone_id}.json");
+            if filename.as_str() != Some(expected_filename.as_str()) {
+                continue;
+            }
+            let content = fs::read(data_dir.join(expected_filename)).await?;
+            heatmaps.push((zone_id.clone(), serde_json::from_slice(&content)?));
+        }
+    }
+    Ok(heatmaps)
+}
+
 pub async fn generate_static(
     repo: Arc<dyn ZoneRepository>,
     out_dir: &str,
@@ -63,6 +92,7 @@ pub async fn generate_static(
 
     let zones = repo.list_zones().await?;
     let burn_evs = repo.list_burn_events().await?;
+    let terrain_heatmaps = load_terrain_heatmaps().await?;
 
     if format == "bundle" {
         let mut bundle_data = serde_json::Map::new();
@@ -80,9 +110,11 @@ pub async fn generate_static(
         let mut monitoring_map = serde_json::Map::new();
         let mut recommendation_map = serde_json::Map::new();
         let mut scenarios_map = serde_json::Map::new();
+        let mut predictions_map = serde_json::Map::new();
 
         for z in &zones {
             zones_detail.insert(z.id.clone(), json!(z));
+            predictions_map.insert(z.id.clone(), repo.get_zone_predictions(&z.id).await?);
             let mon = monitoring::compute_monitoring_response(z, repo.as_ref()).await?;
             monitoring_map.insert(z.id.clone(), json!(mon));
             let rec = recommendation(z);
@@ -103,14 +135,34 @@ pub async fn generate_static(
             Value::Object(recommendation_map),
         );
         bundle_data.insert("/api/scenarios".to_owned(), Value::Object(scenarios_map));
+        bundle_data.insert(
+            "/api/zones/predictions".to_owned(),
+            Value::Object(predictions_map),
+        );
 
         let model_meta = repo.get_model_metadata().await?;
         bundle_data.insert("/api/model/metadata".to_owned(), model_meta);
+        bundle_data.insert("/api/model/runs".to_owned(), repo.get_model_runs().await?);
+        bundle_data.insert(
+            "/api/severity-contours".to_owned(),
+            repo.get_severity_contours(None).await?,
+        );
+        bundle_data.insert(
+            "/api/hotspots".to_owned(),
+            repo.get_hotspots(None, None, 1000).await?,
+        );
+        bundle_data.insert(
+            "/api/burned-area-reference".to_owned(),
+            repo.get_burned_area_reference(1000).await?,
+        );
 
         let contribs = repo.get_contributions().await?;
         bundle_data.insert("/api/contributions".to_owned(), contribs);
 
         bundle_data.insert("/api/burn-events".to_owned(), json!(burn_evs));
+        for (zone_id, heatmap) in &terrain_heatmaps {
+            bundle_data.insert(format!("/api/terrain/{zone_id}/elevation"), heatmap.clone());
+        }
 
         let bundle_bytes = serde_json::to_vec_pretty(&Value::Object(bundle_data))?;
         write_static_file(
@@ -145,6 +197,18 @@ pub async fn generate_static(
                 out_path,
                 &format!("api/zones/{}.json", z.id),
                 &zone_bytes,
+                &mut files_manifest,
+                &mut total_bytes,
+                &mut file_count,
+            )
+            .await?;
+
+            let predictions = repo.get_zone_predictions(&z.id).await?;
+            let predictions_bytes = serde_json::to_vec_pretty(&predictions)?;
+            write_static_file(
+                out_path,
+                &format!("api/zones/{}/predictions.json", z.id),
+                &predictions_bytes,
                 &mut files_manifest,
                 &mut total_bytes,
                 &mut file_count,
@@ -202,6 +266,33 @@ pub async fn generate_static(
         )
         .await?;
 
+        for (rel_path, content) in [
+            ("api/model/runs.json", repo.get_model_runs().await?),
+            (
+                "api/severity-contours.json",
+                repo.get_severity_contours(None).await?,
+            ),
+            (
+                "api/hotspots.json",
+                repo.get_hotspots(None, None, 1000).await?,
+            ),
+            (
+                "api/burned-area-reference.json",
+                repo.get_burned_area_reference(1000).await?,
+            ),
+        ] {
+            let bytes = serde_json::to_vec_pretty(&content)?;
+            write_static_file(
+                out_path,
+                rel_path,
+                &bytes,
+                &mut files_manifest,
+                &mut total_bytes,
+                &mut file_count,
+            )
+            .await?;
+        }
+
         let contribs = repo.get_contributions().await?;
         let contribs_bytes = serde_json::to_vec_pretty(&contribs)?;
         write_static_file(
@@ -241,16 +332,7 @@ pub async fn generate_static(
             let ev_zones = repo.get_burn_event_zones(&ev.id).await?;
             let ev_zones_fc = json!({
                 "type": "FeatureCollection",
-                "features": ev_zones.into_iter().map(|z| json!({
-                    "type": "Feature",
-                    "geometry": z.geometry,
-                    "properties": {
-                        "id": z.id,
-                        "name": z.name,
-                        "area_ha": z.area_ha,
-                        "event_id": z.event_id,
-                    }
-                })).collect::<Vec<_>>()
+                "features": ev_zones.into_iter().map(zones::feature).collect::<Vec<_>>()
             });
             let ev_zones_bytes = serde_json::to_vec_pretty(&ev_zones_fc)?;
             write_static_file(
@@ -286,6 +368,19 @@ pub async fn generate_static(
             )
             .await?;
         }
+    }
+
+    for (zone_id, heatmap) in &terrain_heatmaps {
+        let heatmap_bytes = serde_json::to_vec_pretty(heatmap)?;
+        write_static_file(
+            out_path,
+            &format!("api/terrain/{zone_id}/elevation.json"),
+            &heatmap_bytes,
+            &mut files_manifest,
+            &mut total_bytes,
+            &mut file_count,
+        )
+        .await?;
     }
 
     let manifest = json!({

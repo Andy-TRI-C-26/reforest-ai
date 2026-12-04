@@ -4,7 +4,7 @@ pub mod postgres;
 use async_trait::async_trait;
 use chrono::NaiveDate;
 use geojson::Geometry;
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 
 use crate::{
     error::AppError,
@@ -22,6 +22,26 @@ pub trait ZoneRepository: Send + Sync {
     async fn list_zones_filtered(&self, filter: &ZoneFilter) -> Result<Vec<Zone>, AppError>;
     async fn get_zone(&self, zone_id: &str) -> Result<Option<Zone>, AppError>;
     async fn get_model_metadata(&self) -> Result<Value, AppError>;
+    async fn get_model_runs(&self) -> Result<Value, AppError> {
+        Ok(json!([]))
+    }
+    async fn get_zone_predictions(&self, _zone_id: &str) -> Result<Value, AppError> {
+        Ok(json!([]))
+    }
+    async fn get_severity_contours(&self, _run_id: Option<i32>) -> Result<Value, AppError> {
+        Ok(json!({"type": "FeatureCollection", "features": []}))
+    }
+    async fn get_hotspots(
+        &self,
+        _start: Option<NaiveDate>,
+        _end: Option<NaiveDate>,
+        _limit: i64,
+    ) -> Result<Value, AppError> {
+        Ok(json!({"type": "FeatureCollection", "features": []}))
+    }
+    async fn get_burned_area_reference(&self, _limit: i64) -> Result<Value, AppError> {
+        Ok(json!({"type": "FeatureCollection", "features": []}))
+    }
     async fn get_contributions(&self) -> Result<Value, AppError>;
     async fn list_burn_events(&self) -> Result<Vec<BurnEventSummary>, AppError>;
     async fn get_burn_event(&self, event_id: &str) -> Result<Option<BurnEventDetail>, AppError>;
@@ -141,6 +161,34 @@ pub(crate) fn parse_zone_parts(
 
     let origin = opt_str("origin")?;
     let event_id = opt_str("event_id")?;
+    let elevation_m = opt_f64("elevation_m")?;
+    let slope_deg = opt_f64("slope_deg")?;
+    let rain_post_mm = opt_f64("rain_post_mm")?;
+    let dnbr_mean = opt_f64("dnbr_mean")?;
+    let ndvi_pre_mean = opt_f64("ndvi_pre_mean")?;
+    let ndvi_post_mean = opt_f64("ndvi_post_mean")?;
+    let severity_class = match properties.get("severity_class") {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(
+            value
+                .as_i64()
+                .and_then(|n| i32::try_from(n).ok())
+                .ok_or_else(|| "Properti zona 'severity_class' harus berupa integer".to_owned())?,
+        ),
+    };
+    let optional_json = |key: &str| {
+        properties
+            .get(key)
+            .filter(|value| !value.is_null())
+            .cloned()
+    };
+    let feature_means = optional_json("feature_means");
+    let class_probabilities = optional_json("class_probabilities");
+    let area_by_class_ha = optional_json("area_by_class_ha");
+    let last_run_id = match properties.get("last_run_id") {
+        Some(Value::Number(value)) => value.as_i64(),
+        _ => None,
+    };
 
     let zone = Zone {
         id,
@@ -165,6 +213,17 @@ pub(crate) fn parse_zone_parts(
         class_share,
         origin,
         event_id,
+        elevation_m,
+        slope_deg,
+        rain_post_mm,
+        dnbr_mean,
+        ndvi_pre_mean,
+        ndvi_post_mean,
+        severity_class,
+        feature_means,
+        class_probabilities,
+        area_by_class_ha,
+        last_run_id,
     };
     zone.validate()
         .map_err(|error| format!("Data zona '{}' tidak valid: {error}", zone.id))?;

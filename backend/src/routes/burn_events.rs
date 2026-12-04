@@ -33,18 +33,7 @@ pub async fn get_burn_event_zones(
     let zones = repo.get_burn_event_zones(&event_id).await?;
     let features: Vec<_> = zones
         .into_iter()
-        .map(|z| {
-            serde_json::json!({
-                "type": "Feature",
-                "geometry": z.geometry,
-                "properties": {
-                    "id": z.id,
-                    "name": z.name,
-                    "area_ha": z.area_ha,
-                    "event_id": z.event_id,
-                }
-            })
-        })
+        .map(crate::routes::zones::feature)
         .collect();
 
     Ok(Json(json!({

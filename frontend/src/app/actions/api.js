@@ -8,8 +8,15 @@ function mapPathToStaticFile(path) {
   const p = path.split('?')[0]
   if (p === '/zones' || p === '/zones/') return '/api/zones.json'
   if (p === '/model/metadata') return '/api/model/metadata.json'
+  if (p === '/model/runs') return '/api/model/runs.json'
+  if (p === '/severity-contours') return '/api/severity-contours.json'
+  if (p === '/hotspots') return '/api/hotspots.json'
+  if (p === '/burned-area-reference') return '/api/burned-area-reference.json'
   if (p === '/contributions') return '/api/contributions.json'
   if (p === '/burn-events') return '/api/burn-events.json'
+
+  const predictionsMatch = p.match(/^\/zones\/([^/]+)\/predictions$/)
+  if (predictionsMatch) return `/api/zones/${predictionsMatch[1]}/predictions.json`
 
   const monitoringMatch = p.match(/^\/zones\/([^\/]+)\/monitoring$/)
   if (monitoringMatch) return `/api/zones/${monitoringMatch[1]}/monitoring.json`
@@ -28,6 +35,9 @@ function mapPathToStaticFile(path) {
 
   const layerMatch = p.match(/^\/layers\/([^\/]+)$/)
   if (layerMatch) return `/api/layers/${layerMatch[1]}.json`
+
+  const elevationMatch = p.match(/^\/terrain\/([A-Za-z0-9_-]+)\/elevation$/)
+  if (elevationMatch) return `/api/terrain/${elevationMatch[1]}/elevation.json`
 
   return `/api${p}.json`
 }

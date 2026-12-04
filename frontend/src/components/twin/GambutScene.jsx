@@ -25,26 +25,96 @@ function LowPolyTree({ position, scale = 1, stressed = false }) {
 }
 
 const SHRUBS = [[-2.9, -1.9], [2.7, -1.55], [2.2, 1.5], [-1.8, 1.75], [0.2, -1.95]]
+const ELEVATION_COLORS = [new THREE.Color('#185c66'), new THREE.Color('#58a871'), new THREE.Color('#e2b159')]
 
 // Pohon penyintas: posisi tetap, tidak bergantung tahun simulasi.
 const SURVIVORS = [[-2.8, 1.9], [-2.1, 2.1], [-0.8, 2.0], [0.4, 2.1], [1.6, 1.95], [2.6, 2.05], [2.9, 0.6], [-2.9, 0.4]]
 
 // Posisi pohon restorasi: grid 6 kolom × 4 baris = 24, sama dengan batas restored_tree_count backend.
-const restoredPosition = (i) => [-2.5 + (i % 6) * 0.95, 0.025, -1.45 + Math.floor(i / 6) * 0.88]
+const restoredPosition = (i, terrain) => {
+  const x = -2.5 + (i % 6) * 0.95
+  const z = -1.45 + Math.floor(i / 6) * 0.88
+  return [x, heightAt(terrain, x, z) + 0.025, z]
+}
 
 // `scenario` = respons POST /api/scenarios (null bila belum ada / backend tidak tersedia).
-export default function GambutScene({ zone, scenario }) {
-  const terrain = useMemo(() => {
-    const geometry = new THREE.PlaneGeometry(7.4, 5.2, 24, 18)
-    const pos = geometry.attributes.position
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i)
-      const y = pos.getY(i)
-      pos.setZ(i, Math.sin(x * 1.7) * 0.035 + Math.cos(y * 2.1) * 0.028 + Math.sin((x + y) * 2.8) * 0.018)
+function terrainColor(amount) {
+  const value = Math.max(0, Math.min(1, amount))
+  return value < 0.5
+    ? ELEVATION_COLORS[0].clone().lerp(ELEVATION_COLORS[1], value * 2)
+    : ELEVATION_COLORS[1].clone().lerp(ELEVATION_COLORS[2], (value - 0.5) * 2)
+}
+
+function createTerrain(heatmap) {
+  const values = heatmap?.values
+  const width = Array.isArray(values?.[0]) ? values[0].length : 0
+  const height = Array.isArray(values) ? values.length : 0
+  const validGrid = width >= 2 && height >= 2
+    && values.every((row) => Array.isArray(row) && row.length === width)
+  const geometry = new THREE.PlaneGeometry(7.4, 5.2, validGrid ? width - 1 : 24, validGrid ? height - 1 : 18)
+  const positions = geometry.attributes.position
+
+  if (!validGrid) {
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i)
+      const y = positions.getY(i)
+      positions.setZ(i, Math.sin(x * 1.7) * 0.035 + Math.cos(y * 2.1) * 0.028 + Math.sin((x + y) * 2.8) * 0.018)
     }
     geometry.computeVertexNormals()
-    return geometry
-  }, [])
+    return { geometry, values: null, min: 0, scale: 0 }
+  }
+
+  const min = Number(heatmap.min_elevation_m)
+  const max = Number(heatmap.max_elevation_m)
+  const scale = max > min ? 1.1 / (max - min) : 0
+  const colors = new Float32Array(positions.count * 3)
+  const valid = new Array(positions.count)
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      const i = row * width + col
+      const value = values[row][col]
+      const isValid = Number.isFinite(value)
+      valid[i] = isValid
+      positions.setZ(i, isValid ? (value - min) * scale : 0)
+      terrainColor(isValid && max > min ? (value - min) / (max - min) : 0.5)
+        .toArray(colors, i * 3)
+    }
+  }
+
+  const indices = []
+  for (let row = 0; row < height - 1; row++) {
+    for (let col = 0; col < width - 1; col++) {
+      const a = row * width + col
+      const b = (row + 1) * width + col
+      const c = b + 1
+      const d = a + 1
+      if (valid[a] && valid[b] && valid[c] && valid[d]) indices.push(a, b, d, b, c, d)
+    }
+  }
+  geometry.setIndex(indices)
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+  geometry.computeVertexNormals()
+  return { geometry, values, min, scale }
+}
+
+function heightAt(terrain, x, z) {
+  if (!terrain.values) {
+    return Math.sin(x * 1.7) * 0.035 + Math.cos(z * 2.1) * 0.028 + Math.sin((x - z) * 2.8) * 0.018
+  }
+  const rows = terrain.values.length
+  const cols = terrain.values[0].length
+  const row = Math.max(0, Math.min(rows - 1, Math.round(((z + 2.6) / 5.2) * (rows - 1))))
+  const col = Math.max(0, Math.min(cols - 1, Math.round(((x + 3.7) / 7.4) * (cols - 1))))
+  const value = terrain.values[row][col]
+  return Number.isFinite(value) ? (value - terrain.min) * terrain.scale : 0
+}
+
+export default function GambutScene({ zone, scenario, terrainHeatmap }) {
+  const terrain = useMemo(() => {
+    return createTerrain(terrainHeatmap)
+  }, [terrainHeatmap])
+
+  useEffect(() => () => terrain.geometry.dispose(), [terrain])
 
   const burnOpacity = scenario?.burn_scar_opacity ?? 1
   const vegetationScale = scenario?.vegetation_scale ?? 0.35
@@ -61,32 +131,36 @@ export default function GambutScene({ zone, scenario }) {
       <ambientLight intensity={1.35} />
       <directionalLight castShadow position={[5, 9, 6]} intensity={2.2} color="#fff1d2" shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow geometry={terrain}>
-        <meshStandardMaterial color={soilColor} roughness={0.96} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow geometry={terrain.geometry}>
+        <meshStandardMaterial color={terrain.values ? '#ffffff' : soilColor} vertexColors={Boolean(terrain.values)} roughness={0.96} />
       </mesh>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, heightAt(terrain, 0, 0) + 0.035, 0]} receiveShadow>
         <circleGeometry args={[2.18, 48]} />
         <meshStandardMaterial color={burnColor} transparent opacity={burnOpacity} roughness={1} depthWrite={burnOpacity > 0.05} />
       </mesh>
 
       {canopy > 0 && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.65, 0.05, -0.12]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.65, heightAt(terrain, 0.65, -0.12) + 0.05, -0.12]}>
           <circleGeometry args={[2.65, 48]} />
           <meshStandardMaterial color="#35573d" transparent opacity={Math.min(0.82, canopy)} roughness={1} />
         </mesh>
       )}
 
       {SURVIVORS.map(([x, z], i) => (
-        <LowPolyTree key={`survivor-${i}`} position={[x, 0.03, z]} scale={0.55 + (i % 4) * 0.06} stressed />
+        <LowPolyTree key={`survivor-${i}`} position={[x, heightAt(terrain, x, z) + 0.03, z]} scale={0.55 + (i % 4) * 0.06} stressed />
       ))}
 
       {Array.from({ length: restoredCount }, (_, i) => (
-        <LowPolyTree key={`restored-${i}`} position={restoredPosition(i)} scale={vegetationScale * (0.72 + (i % 3) * 0.08)} />
+        <LowPolyTree
+          key={`restored-${i}`}
+          position={restoredPosition(i, terrain)}
+          scale={vegetationScale * (0.72 + (i % 3) * 0.08)}
+        />
       ))}
 
       {canopy >= 0.4 && SHRUBS.map(([x, z], i) => (
-        <mesh key={`shrub-${i}`} castShadow position={[x, 0.12, z]}>
+        <mesh key={`shrub-${i}`} castShadow position={[x, heightAt(terrain, x, z) + 0.12, z]}>
           <dodecahedronGeometry args={[0.19, 0]} />
           <meshStandardMaterial color="#2f7044" roughness={1} />
         </mesh>
@@ -98,14 +172,14 @@ export default function GambutScene({ zone, scenario }) {
       </mesh>
 
       {zone.high && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, heightAt(terrain, 0, 0) + 0.02, 0]}>
           <boxGeometry args={[0.18, 4.8, 0.025]} />
           <meshStandardMaterial color="#6ba99a" transparent opacity={blocksVisible ? 0.72 : 0.12} roughness={0.2} />
         </mesh>
       )}
 
       {blocksVisible && [-1.8, 0, 1.8].map((z, i) => (
-        <mesh key={`block-${i}`} castShadow position={[0, 0.23, z]}>
+        <mesh key={`block-${i}`} castShadow position={[0, heightAt(terrain, 0, z) + 0.23, z]}>
           <boxGeometry args={[1.05, 0.38, 0.14]} />
           <meshStandardMaterial color="#7a5535" roughness={0.82} />
         </mesh>

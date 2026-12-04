@@ -51,7 +51,7 @@ function EcoCard({ zone, rank, rec, state, onSimulate }) {
         <div>
           <h2 className="font-display text-base font-semibold leading-snug">{rank}. {zone.name}</h2>
           <p className="mt-0.5 text-xs text-outline">
-            <span className="font-mono">{zone.id}</span> · dNBR +{zone.dnbr.toFixed(2)} · {zone.area} Ha · gambut {zone.depth.toFixed(1)} m
+            <span className="font-mono">{zone.id}</span> · dNBR {zone.dnbr != null ? `${zone.dnbr >= 0 ? '+' : ''}${zone.dnbr.toFixed(2)}` : '—'} · {zone.area} Ha · gambut {zone.depth != null ? `${zone.depth.toFixed(1)} m` : '—'}
           </p>
         </div>
         <Badge tone={zone.tone} dot={zone.severityColor} className="shrink-0">{zone.severityShort}</Badge>
@@ -59,7 +59,7 @@ function EcoCard({ zone, rank, rec, state, onSimulate }) {
 
       <div className="flex flex-wrap gap-2">
         <Badge tone={priorityTone(zone.priorityCode)}>{zone.priorityLabel}</Badge>
-        <Badge tone="hydro" dot="#0284C7">TMAT {zone.watertable} cm</Badge>
+        <Badge tone="hydro" dot="#0284C7">TMAT {zone.watertable != null ? `${zone.watertable} cm` : '—'}</Badge>
       </div>
 
       <div className="rounded-md bg-surface p-3">
@@ -97,7 +97,7 @@ export default function EcoRecommendView() {
 
   // Urut: prioritas restorasi (dari backend), lalu dNBR tertinggi.
   const visible = useMemo(() => {
-    const sorted = [...zones].sort((a, b) => a.priorityCode.localeCompare(b.priorityCode) || b.dnbr - a.dnbr)
+    const sorted = [...zones].sort((a, b) => a.priorityCode.localeCompare(b.priorityCode) || (b.dnbr ?? -Infinity) - (a.dnbr ?? -Infinity))
     if (filter === 'high') return sorted.filter((z) => z.high)
     if (filter === 'low') return sorted.filter((z) => !z.high)
     return sorted
@@ -111,7 +111,7 @@ export default function EcoRecommendView() {
       ...exportable.map((z) => {
         const r = recs[z.id]
         return [
-          z.id, z.name, z.severity, z.priorityLabel, z.area, z.dnbr, z.watertable,
+          z.id, z.name, z.severity, z.priorityLabel, z.area, z.dnbr ?? '', z.watertable ?? '',
           r.strategy, r.seedlings_per_ha, r.total_seedlings,
           r.actions.map((a) => `${a.step}. ${a.action} (tahun ${a.target_year})`).join('; '),
           r.species.map((s) => `${s.common_name} (${s.latin_name}) ${s.seedlings_per_ha}/ha`).join('; '),

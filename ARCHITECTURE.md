@@ -3,8 +3,8 @@
 Dokumen ini menjelaskan arsitektur Reforest AI: platform pemantauan lahan gambut dan klasifikasi tingkat keparahan kebakaran (KHDTK Tumbang Nusa, Kalimantan Tengah).
 
 > **Status dokumen** (diperbarui 2 Desember 2026)
-> - Bagian 1 sampai 6 menjelaskan sistem yang **sudah ada** di kode.
-> - Bagian 7 menjelaskan **mode statis**, yaitu rencana agar aplikasi bisa dipublikasikan tanpa backend dan database. Bagian ini **belum diimplementasikan**.
+> - Bagian 1 sampai 7 menjelaskan sistem yang **sudah ada dan diimplementasikan** di kode, termasuk mode real-time API dan mode static fallback.
+> - Setiap pembuatan kode atau logika baru **wajib mendukung 2 mode** (real-time API vs static fallback).
 > - Perbarui dokumen ini setiap kali rute, env, atau alur data berubah.
 
 ---
@@ -90,10 +90,10 @@ Semua rute ada di bawah `/api`, kecuali `/health`.
 
 | Implementasi | Dipilih bila | Sumber data |
 |---|---|---|
-| `PostgresZoneRepository` | `DATABASE_URL` terisi | PostgreSQL/PostGIS (migrasi `backend/migrations/001..003`) |
+| `PostgresZoneRepository` | `DATABASE_URL` terisi | PostgreSQL/PostGIS (migrasi `backend/migrations/001..004`) |
 | `MockZoneRepository` | `DATABASE_URL` kosong | `backend/data/*.json` yang ditanam saat compile (`include_str!`) |
 
-Konsekuensi: backend bisa berjalan **tanpa database**, hanya dengan file di `backend/data/`. Mock tidak memuat data kejadian kebakaran hasil impor.
+Konsekuensi: backend bisa berjalan **tanpa database**, hanya dengan file di `backend/data/` (termasuk `burn_events.json` opsional).
 
 ### 3.4 Konfigurasi (env)
 
@@ -155,7 +155,7 @@ sequenceDiagram
 
 ## 5. ML Pipeline
 
-`ml_pipeline/train_rf.py` membaca raster pra dan pasca kebakaran, menghitung dNBR/NDVI/NBR, melatih Random Forest, lalu menimpa:
+`ml_pipeline/train_rf.py` membaca raster pra dan pasca kebakaran (baik folder `pre/` & `post/` maupun ekspor GEE datar via `--gee-dir` berisi `pre_B*.tif`, `post_B*.tif`, `dem.tif`, `rain_post.tif`, serta `--burn-events` `kebakaran_poligon.geojson` / `kebakaran_terdeteksi.csv`), menghitung dNBR/NDVI/NBR dan fitur topografi/iklim (`elevation_m`, `slope_deg`, `rain_post_mm`), melatih Random Forest, menyinkronkan tabel `burn_events`, `zones`, dan `zone_predictions` di PostGIS (kecuali `--no-db`), lalu menulis:
 
 - `backend/data/tumbang-nusa-zones.geojson` (zona yang diperkaya)
 - `backend/data/model_metadata.json` (metrik dan feature importance)
@@ -182,13 +182,15 @@ nginx hanya meneruskan rute publik berikut ke backend; rute `/api/*` lain dijawa
 
 ---
 
-## 7. Mode Statis (RENCANA, belum diimplementasikan)
+## 7. Mode Statis & Dukungan 2 Mode (Diimplementasikan)
 
-### 7.1 Latar belakang
+### 7.1 Latar belakang & Invarian 2 Mode
 
-Hosting gratis untuk backend Rust dan Postgres sulit ditemukan, sedangkan hosting frontend Next.js banyak. Solusinya: backend mengekspor data read-only menjadi berkas JSON, lalu frontend memakai berkas itu bila backend tidak tersedia.
+Hosting gratis untuk backend Rust dan Postgres sulit ditemukan, sedangkan hosting frontend Next.js banyak. Sistem ini menerapkan arsitektur **Dual-Mode** yang wajib didukung oleh setiap fitur atau logika baru:
+1. **Real-time API**: Berjalan secara live saat backend, nginx, dan PostGIS menyala.
+2. **Static Fallback**: Bila ketiganya mati dan hanya frontend yang hidup, sistem otomatis melakukan fallback ke data statis (seperti yang telah diterapkan di `frontend/src/app/actions/api.js` dan `backend/src/services/static_export.rs`).
 
-### 7.2 Arsitektur target
+### 7.2 Arsitektur Dual-Mode
 
 ```mermaid
 graph LR
@@ -254,6 +256,14 @@ GitHub Actions menjalankan generator, lalu mempublikasikan `static-export/` ke s
 - Data hanya sesegar `generated_at`; tidak realtime.
 - Filter query `/zones` tidak berlaku.
 - Data Mock tidak memuat kejadian kebakaran hasil impor di Postgres. Tentukan sumber kebenaran sebelum publish.
+
+### 7.8 Aturan Pengembangan Kode & Logika Baru
+
+Setiap penambahan fitur, endpoint, atau logika baru **wajib mendukung 2 mode** secara bersamaan:
+1. **Mode Real-Time (API)**: Berfungsi normal saat `backend`, `nginx`, dan `postgres` (PostGIS) berjalan.
+2. **Mode Static Fallback**: Bila ketiganya mati dan hanya `frontend` yang hidup, aplikasi tetap berjalan dengan otomatis melakukan fallback ke data statis:
+   - **Backend**: Ekstrak logika ke fungsi murni dan perbarui exporter di `backend/src/services/static_export.rs` bila ada endpoint read-only baru.
+   - **Frontend**: Pastikan rute baru dipanggil lewat `fetchApiAction` / `postApiAction` dan dipetakan di `mapPathToStaticFile` (atau logika fallback POST) di `frontend/src/app/actions/api.js`.
 
 ---
 

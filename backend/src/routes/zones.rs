@@ -46,6 +46,28 @@ struct ZoneFeatureProperties {
     origin: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     event_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    elevation_m: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    slope_deg: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rain_post_mm: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    dnbr_mean: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ndvi_pre_mean: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ndvi_post_mean: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    severity_class: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    feature_means: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    class_probabilities: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    area_by_class_ha: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    last_run_id: Option<i64>,
 }
 
 pub async fn list_zones(
@@ -121,8 +143,19 @@ pub(crate) fn feature(zone: Zone) -> Feature {
         prediction_source: zone.prediction_source,
         model_run_id: zone.model_run_id,
         class_share: zone.class_share,
-        origin: Some("seed_demo".to_owned()),
-        event_id: None,
+        origin: zone.origin,
+        event_id: zone.event_id,
+        elevation_m: zone.elevation_m,
+        slope_deg: zone.slope_deg,
+        rain_post_mm: zone.rain_post_mm,
+        dnbr_mean: zone.dnbr_mean,
+        ndvi_pre_mean: zone.ndvi_pre_mean,
+        ndvi_post_mean: zone.ndvi_post_mean,
+        severity_class: zone.severity_class,
+        feature_means: zone.feature_means,
+        class_probabilities: zone.class_probabilities,
+        area_by_class_ha: zone.area_by_class_ha,
+        last_run_id: zone.last_run_id,
     })
     .expect("zone properties serialize");
     Feature {

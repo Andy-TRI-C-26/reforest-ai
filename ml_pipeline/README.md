@@ -23,3 +23,6 @@ pip install -r ml_pipeline/requirements.txt
 3. Outputs generated:
    - Enriched Zone GeoJSON: `backend/data/tumbang-nusa-zones.geojson` (consumed by Rust backend `GET /api/zones`)
    - Model Metrics & Feature Importance: `backend/data/model_metadata.json` (consumed by Rust backend `GET /api/model/metadata`)
+   - Per-zone clipped GeoTIFFs and display grids: `backend/data/terrain/elevation_<zone-id>.tif` and `.json`, indexed by `backend/data/terrain/manifest.json`; the JSON grid is served by `GET /api/terrain/<zone-id>/elevation`
+
+The elevation grids retain spatial pixel values (downsampled to at most 64 × 64 per zone), rather than the per-zone mean used in model summaries. The frontend uses the same grid for its map heatmap and 3D terrain; runs without a usable DEM publish an empty manifest.

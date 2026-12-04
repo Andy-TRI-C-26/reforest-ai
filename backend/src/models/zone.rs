@@ -1,6 +1,7 @@
 use chrono::NaiveDate;
 use geojson::Geometry;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Severity {
@@ -57,6 +58,28 @@ pub struct Zone {
     pub origin: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub event_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub elevation_m: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slope_deg: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rain_post_mm: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dnbr_mean: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ndvi_pre_mean: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ndvi_post_mean: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub severity_class: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub feature_means: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub class_probabilities: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub area_by_class_ha: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_run_id: Option<i64>,
 }
 
 impl Zone {
@@ -65,12 +88,17 @@ impl Zone {
         if self.ndvi.is_some_and(|v| !bounded(v))
             || self.nbr_pre.is_some_and(|v| !bounded(v))
             || self.nbr_post.is_some_and(|v| !bounded(v))
+            || self.ndvi_pre_mean.is_some_and(|v| !bounded(v))
+            || self.ndvi_post_mean.is_some_and(|v| !bounded(v))
         {
             return Err("NDVI dan NBR harus berada pada rentang -1 sampai 1".into());
         }
         if self
             .dnbr
             .is_some_and(|v| !v.is_finite() || !(-2.0..=2.0).contains(&v))
+            || self
+                .dnbr_mean
+                .is_some_and(|v| !v.is_finite() || !(-2.0..=2.0).contains(&v))
             || self.peat_depth_m.is_some_and(|v| !v.is_finite() || v < 0.0)
             || self
                 .canal_distance_m
@@ -81,6 +109,10 @@ impl Zone {
             || self
                 .model_confidence
                 .is_some_and(|v| !v.is_finite() || !(0.0..=1.0).contains(&v))
+            || self.elevation_m.is_some_and(|v| !v.is_finite())
+            || self.slope_deg.is_some_and(|v| !v.is_finite() || v < 0.0)
+            || self.rain_post_mm.is_some_and(|v| !v.is_finite() || v < 0.0)
+            || self.severity_class.is_some_and(|v| !(0..=4).contains(&v))
         {
             return Err("nilai numerik zona berada di luar batas".into());
         }

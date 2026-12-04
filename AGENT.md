@@ -78,22 +78,23 @@ Jalankan `cargo test` dan `npm run lint` sebelum menyatakan pekerjaan selesai. B
 - Jangan mengubah `output: 'standalone'` di `next.config.mjs`.
 - Pertahankan makna `source` di `ZonesProvider`: komponen hanya mengambil monitoring, rekomendasi, dan metadata bila `source === 'api'`.
 
-## 7. Mode statis (rencana, baca sebelum menyentuh data layer)
+## 7. Aturan Dukungan 2 Mode (Real-Time API & Static Fallback)
 
-Fitur "static fallback" **belum diimplementasikan**. Rancangan lengkap ada di `ARCHITECTURE.md` bagian 7. Bila kamu ditugaskan mengerjakannya, patuhi invarian ini:
+Fitur "static fallback" **sudah diimplementasikan**. Dalam membuat kode baru atau logika baru, **wajib mendukung 2 mode**:
+1. **Real-time API**: Berjalan secara live saat backend, nginx, dan PostGIS menyala.
+2. **Static Fallback**: Bila ketiganya mati dan hanya frontend yang hidup, sistem otomatis melakukan fallback ke data statis (seperti yang telah diterapkan di `frontend/src/app/actions/api.js` dan `backend/src/services/static_export.rs`).
 
-1. Backend: flag `--generate-static`, `--static-out`, `--static-format tree|bundle`. Tanpa flag, perilaku server **tidak berubah**.
-2. Exporter memakai ulang logika yang sama dengan handler (ekstrak ke fungsi murni). Dilarang menulis ulang query atau rumus. Tambahkan tes bahwa isi berkas statis sama dengan respons router asli.
+Invarian yang wajib dipatuhi saat membuat kode atau logika baru:
+1. Backend: Handler dan logika harus murni atau terstruktur agar endpoint baru dapat diekspor ke format statis (`--generate-static`).
+2. Exporter: Perbarui generator statis di `backend/src/services/static_export.rs` bila ada rute atau struktur data baru agar ikut terekspor dengan benar.
 3. Allowlist ekspor eksplisit. **Dilarang** mengekspor endpoint tulis/admin dan data sensitif.
-4. `POST /api/scenarios` dihitung di muka (zona x tahun 0..=10) dan dipetakan ke `api/scenarios/<zone_id>/<year>.json`.
-5. Output deterministik, ditulis atomik (temp dir lalu rename), dengan `manifest.json` (versi skema, `generated_at`, path, ukuran, SHA-256).
-6. Frontend: fallback hanya di `src/app/actions/api.js` (dan berkas pendukung di `src/lib/`). Env server-only: `BACKEND_URL`, `STATIC_BASE_URL`, `DATA_MODE=auto|api|static` (default `auto`).
-7. Fallback hanya untuk error jaringan/DNS/timeout/5xx. Respons 4xx dipertahankan. Timeout pendek (sekitar 2,5 detik).
-8. Jangan menyetel `source` ke `'local'` saat fallback. Gunakan state terpisah (mis. `dataOrigin`) untuk banner "Mode offline: data per `<generated_at>`".
-9. Fitur tulis dan admin dinonaktifkan di mode statis dengan pesan yang jelas.
-10. Jangan memakai `output: 'export'` atau menargetkan GitHub Pages: Server Action butuh runtime server (Vercel, Netlify, Cloudflare).
-
-Hati-hati dengan nama: env `STATIC_DIR` di backend sudah ada dan artinya **menyajikan berkas UI**, bukan ekspor data. Beri nama berbeda untuk env baru.
+4. `POST /api/scenarios` atau request POST serupa harus dipetakan ke berkas statis (misal `api/scenarios/<zone_id>/<year>.json`) di fungsi pembantu statis.
+5. Frontend: Setiap rute/endpoint API baru harus dipetakan di `mapPathToStaticFile` di `frontend/src/app/actions/api.js`.
+6. Fallback hanya untuk error jaringan/DNS/timeout/5xx. Respons 4xx dipertahankan. Timeout pendek (sekitar 2,5 detik).
+7. Jangan menyetel `source` di `ZonesProvider` menjadi `'local'` saat fallback. Gunakan state terpisah (`origin: 'live' | 'static'`) untuk banner "Mode offline".
+8. Fitur tulis dan admin dinonaktifkan di mode statis dengan pesan yang jelas.
+9. Jangan memakai `output: 'export'` atau menargetkan GitHub Pages: Server Action butuh runtime server (Vercel, Netlify, Cloudflare).
+10. Perhatikan penamaan: env `STATIC_DIR` di backend artinya **menyajikan berkas UI**, sedangkan ekspor data statis memakai `static-export` / `STATIC_BASE_URL`.
 
 ## 8. Jebakan yang sudah diketahui
 
@@ -114,6 +115,7 @@ Bila `graphify-out/graph.json` ada, ikuti `GEMINI.md`: jalankan `graphify query 
 - [ ] Perubahan minimal dan sesuai tugas; tidak ada refactor liar.
 - [ ] `cargo test` lulus dan `npm run lint` bersih (atau sebutkan alasan tidak bisa dijalankan).
 - [ ] Mock dan Postgres repository sama-sama diperbarui bila trait berubah.
+- [ ] Kode/logika baru mendukung 2 mode: real-time API (`backend`, `nginx`, PostGIS menyala) dan static fallback (saat ketiganya mati dan hanya `frontend` hidup, termasuk pemetaan di `actions/api.js` dan exporter di `static_export.rs` bila relevan).
 - [ ] Tidak ada `fetch` langsung ke backend di luar `actions/api.js`; tidak ada `NEXT_PUBLIC_*` untuk backend.
 - [ ] Perilaku Docker Compose lama tidak berubah saat env baru tidak diset.
 - [ ] `ARCHITECTURE.md` diperbarui bila rute, env, atau alur data berubah.
