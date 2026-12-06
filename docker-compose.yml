@@ -27,6 +27,9 @@ services:
     container_name: reforest-ml-pipeline
     volumes:
       - ./backend/data:/app/backend/data
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: "no"
 
   backend:

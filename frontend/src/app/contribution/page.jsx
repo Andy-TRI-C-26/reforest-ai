@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { AlertTriangle, CheckCircle, LoaderCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle } from 'lucide-react'
 import { DUMMY_CONTRIBUTION_DATA } from '@/data/contributionData'
 import { apiGet } from '@/lib/api'
 import { useI18n } from '@/i18n/I18nProvider'

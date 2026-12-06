@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Activity, Box, Languages, Leaf, Map as MapIcon, MapPin, TreePine, WifiOff } from 'lucide-react'
+import { Activity, Box, Languages, Leaf, Map as MapIcon, MapPin, TriangleAlert, TreePine, WifiOff } from 'lucide-react'
 import { useZones } from './ZonesProvider'
 import { useI18n } from '@/i18n/I18nProvider'
 
@@ -15,12 +15,18 @@ export const MODULES = [
 
 export default function TopNav() {
   const pathname = usePathname()
-  const { source, status } = useZones()
+  const { source, origin, status } = useZones()
   const { locale, setLocale, t } = useI18n()
   const isContribution = pathname === '/contribution' || pathname.startsWith('/contribution/')
 
   return (
     <header className="sticky top-0 z-[2000] shrink-0 border-b border-line bg-white">
+      {origin === 'static' && (
+        <div className="bg-amber-400 px-4 py-2 text-center text-xs font-bold text-amber-950 flex items-center justify-center gap-2 shadow-inner" role="alert">
+          <TriangleAlert className="size-4 shrink-0" />
+          <span>aplikasi tidak terhubung ke backend, aplikasi menggunakan data yang telah di ekspor</span>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 lg:gap-x-6 py-2 lg:px-6">
         <div className="flex items-center gap-3">
           <Link href="/geospatial" className="flex items-center gap-3" aria-label={t('nav.home')}>

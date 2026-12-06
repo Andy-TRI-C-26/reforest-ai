@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { LoaderCircle, TriangleAlert } from 'lucide-react'
-import { apiGet } from '@/lib/api'
+import { fetchApiAction } from '@/app/actions/api'
 import { normalizeZones } from '@/lib/zones'
 import { useI18n } from '@/i18n/I18nProvider'
 
@@ -18,7 +18,8 @@ export function useZones() {
 export function ZonesProvider({ children }) {
   const [zones, setZones] = useState([])
   const [status, setStatus] = useState('loading') // loading | ready | error
-  const [source, setSource] = useState('api') // api | local
+  const [source] = useState('api') // api | local
+  const [origin, setOrigin] = useState('live') // live | static
   const [error, setError] = useState('')
   const [selected, setSelected] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -27,15 +28,20 @@ export function ZonesProvider({ children }) {
     let active = true
 
     async function load() {
-      const data = await apiGet('/zones')
-      return { zones: normalizeZones(data), source: 'api', note: '' }
+      const res = await fetchApiAction('/zones')
+      if (res.error) throw new Error(res.error)
+      return {
+        zones: normalizeZones(res.data),
+        origin: res.origin || 'live',
+        note: '',
+      }
     }
 
     load()
       .then((result) => {
         if (!active) return
         setZones(result.zones)
-        setSource(result.source)
+        setOrigin(result.origin)
         setError(result.note)
         setSelected((current) => current ?? result.zones[0]?.id ?? null)
         setStatus('ready')
@@ -57,8 +63,8 @@ export function ZonesProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ zones, status, source, error, selected, setSelected, retry }),
-    [zones, status, source, error, selected, retry],
+    () => ({ zones, status, source, origin, error, selected, setSelected, retry }),
+    [zones, status, source, origin, error, selected, retry],
   )
 
   return <ZonesContext.Provider value={value}>{children}</ZonesContext.Provider>

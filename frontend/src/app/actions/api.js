@@ -18,22 +18,22 @@ function mapPathToStaticFile(path) {
   const predictionsMatch = p.match(/^\/zones\/([^/]+)\/predictions$/)
   if (predictionsMatch) return `/api/zones/${predictionsMatch[1]}/predictions.json`
 
-  const monitoringMatch = p.match(/^\/zones\/([^\/]+)\/monitoring$/)
+  const monitoringMatch = p.match(/^\/zones\/([^/]+)\/monitoring$/)
   if (monitoringMatch) return `/api/zones/${monitoringMatch[1]}/monitoring.json`
 
-  const recommendationMatch = p.match(/^\/zones\/([^\/]+)\/recommendation$/)
+  const recommendationMatch = p.match(/^\/zones\/([^/]+)\/recommendation$/)
   if (recommendationMatch) return `/api/zones/${recommendationMatch[1]}/recommendation.json`
 
-  const zoneMatch = p.match(/^\/zones\/([^\/]+)$/)
+  const zoneMatch = p.match(/^\/zones\/([^/]+)$/)
   if (zoneMatch) return `/api/zones/${zoneMatch[1]}.json`
 
-  const eventZonesMatch = p.match(/^\/burn-events\/([^\/]+)\/zones$/)
+  const eventZonesMatch = p.match(/^\/burn-events\/([^/]+)\/zones$/)
   if (eventZonesMatch) return `/api/burn-events/${eventZonesMatch[1]}/zones.json`
 
-  const eventMatch = p.match(/^\/burn-events\/([^\/]+)$/)
+  const eventMatch = p.match(/^\/burn-events\/([^/]+)$/)
   if (eventMatch) return `/api/burn-events/${eventMatch[1]}.json`
 
-  const layerMatch = p.match(/^\/layers\/([^\/]+)$/)
+  const layerMatch = p.match(/^\/layers\/([^/]+)$/)
   if (layerMatch) return `/api/layers/${layerMatch[1]}.json`
 
   const elevationMatch = p.match(/^\/terrain\/([A-Za-z0-9_-]+)\/elevation$/)

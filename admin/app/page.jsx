@@ -150,6 +150,13 @@ function dash(value, suffix = '') {
 }
 
 export default function AdminDashboard() {
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('reforest_admin_auth') === 'true'
+    }
+    return false
+  })
+  const [loginError, setLoginError] = useState('')
   const [programs, setPrograms] = useState(initialPrograms)
   const [contributions, setContributions] = useState(initialContributions)
   const [observations, setObservations] = useState(initialObservations)
@@ -286,6 +293,59 @@ export default function AdminDashboard() {
     event.currentTarget.reset()
   }
 
+  function handleLogin(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const username = String(form.get('username')).trim()
+    const password = String(form.get('password')).trim()
+    if (username === 'admin' && password === 'tumbang2026') {
+      setIsAuthenticated(true)
+      localStorage.setItem('reforest_admin_auth', 'true')
+      setLoginError('')
+      setNotice('Berhasil masuk sebagai Admin Operasional.')
+    } else {
+      setLoginError('Username atau password salah. Gunakan admin / tumbang2026.')
+    }
+  }
+
+  function handleLogout() {
+    setIsAuthenticated(false)
+    localStorage.removeItem('reforest_admin_auth')
+    setNotice('Sesi admin diakhiri.')
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="login-container">
+        <div className="login-card">
+          <div className="login-brand">
+            <span className="brand-mark"><ShieldCheck size={22} /></span>
+            <div>
+              <h2 className="login-title">REFOREST AI · ADMIN</h2>
+              <small style={{ color: 'var(--muted)', fontSize: '11px' }}>KHDTK Tumbang Nusa</small>
+            </div>
+          </div>
+          <p className="login-subtitle">Masuk ke Panel Operasional untuk verifikasi kontribusi, manajemen program, dan audit pengamatan lapangan.</p>
+          <form className="login-form" onSubmit={handleLogin}>
+            {loginError && <p className="login-error" role="alert">{loginError}</p>}
+            <Field label="Username Admin">
+              <input name="username" defaultValue="admin" required placeholder="admin" />
+            </Field>
+            <Field label="Password">
+              <input name="password" type="password" defaultValue="tumbang2026" required placeholder="••••••••" />
+            </Field>
+            <button className="button button-primary" type="submit" style={{ width: '100%', marginTop: '4px' }}>
+              Masuk Dashboard
+            </button>
+          </form>
+          <div className="login-hint">
+            Kredensial Demo: <code>admin</code> / <code>tumbang2026</code>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="admin-shell">
       <header className="admin-header">
@@ -304,7 +364,9 @@ export default function AdminDashboard() {
             <ExternalLink size={15} /> <span>Lihat situs publik</span>
           </a>
           <div className="admin-identity"><span className="identity-icon">AD</span><span>Admin Operasional</span></div>
-          <button className="logout-button" type="button" disabled title="Autentikasi belum dihubungkan"><LogOut size={15} /><span>Keluar</span></button>
+          <button className="logout-button" type="button" onClick={handleLogout} title="Keluar dari sesi admin" style={{ cursor: 'pointer', opacity: 1 }}>
+            <LogOut size={15} /><span>Keluar</span>
+          </button>
         </div>
       </header>
 
