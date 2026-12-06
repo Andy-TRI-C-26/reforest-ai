@@ -20,12 +20,9 @@ ORDER BY id DESC
 LIMIT 1
 "#;
 
-const CONTRIBUTIONS_JSON: &str = include_str!("../../data/contributions.json");
-
 #[derive(Clone)]
 pub struct PostgresZoneRepository {
     pool: PgPool,
-    contributions: Value,
 }
 
 impl PostgresZoneRepository {
@@ -102,20 +99,14 @@ impl PostgresZoneRepository {
         sqlx::raw_sql(include_str!("../../migrations/005_ml_analytics.sql"))
             .execute(&pool)
             .await?;
-
-        let contributions: Value = serde_json::from_str(CONTRIBUTIONS_JSON).unwrap_or_default();
-        Ok(Self {
-            pool,
-            contributions,
-        })
+        sqlx::raw_sql(include_str!("../../migrations/006_contributions.sql"))
+            .execute(&pool)
+            .await?;
+        Ok(Self { pool })
     }
 
     pub fn from_pool(pool: PgPool) -> Self {
-        let contributions = serde_json::from_str(CONTRIBUTIONS_JSON).unwrap_or_default();
-        Self {
-            pool,
-            contributions,
-        }
+        Self { pool }
     }
 
     pub async fn close(&self) {
@@ -827,7 +818,26 @@ impl ZoneRepository for PostgresZoneRepository {
     }
 
     async fn get_contributions(&self) -> Result<Value, AppError> {
-        Ok(self.contributions.clone())
+        let row = match sqlx::query("SELECT payload FROM contributions ORDER BY id DESC LIMIT 1")
+            .fetch_optional(&self.pool)
+            .await
+        {
+            Ok(Some(row)) => row,
+            Ok(None) => return Err(AppError::ContributionsNotFound),
+            Err(error) => {
+                tracing::error!(error = %error, "failed to get contributions");
+                return Err(AppError::Internal);
+            }
+        };
+        let payload: Json<Value> = row.try_get("payload").map_err(|error| {
+            tracing::error!(error = %error, "failed to read contributions.payload");
+            AppError::Internal
+        })?;
+        let partners = payload.0.get("partners").and_then(Value::as_array);
+        if !partners.is_some_and(|items| !items.is_empty()) {
+            return Err(AppError::ContributionsNotFound);
+        }
+        Ok(payload.0)
     }
 
     async fn list_burn_events(&self) -> Result<Vec<BurnEventSummary>, AppError> {

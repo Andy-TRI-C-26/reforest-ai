@@ -1,13 +1,14 @@
 {
   "model": "Random Forest",
-  "status": "trained",
-  "label_source": "dnbr_proxy",
-  "accuracy_percent": 100.0,
-  "macro_f1_percent": 100.0,
-  "validation": "Spatial block 5-fold cross-validation (500 m blocks) against dNBR-threshold proxy labels",
-  "training_target": "dNBR severity thresholds; not field-verified labels",
-  "metric_note": "Measures agreement with dNBR thresholds, not real-world accuracy.",
-  "confidence_score": 0.996,
+  "status": "fallback_not_trained",
+  "reason": "no pixel has valid values for every feature",
+  "label_source": null,
+  "accuracy_percent": null,
+  "macro_f1_percent": null,
+  "validation": null,
+  "training_target": null,
+  "metric_note": null,
+  "confidence_score": null,
   "class_labels": [
     "Tidak Terbakar",
     "Keparahan Rendah",
@@ -15,109 +16,14 @@
     "Keparahan Sedang-Tinggi",
     "Keparahan Tinggi"
   ],
-  "confusion_matrix": [
-    [
-      35642,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      29708,
-      1,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      16715,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      15046,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      2888
-    ]
-  ],
-  "feature_importance": [
-    {
-      "feature": "dNBR",
-      "importance": 0.622708
-    },
-    {
-      "feature": "NDVI_pre",
-      "importance": 0.014642
-    },
-    {
-      "feature": "NDVI_post",
-      "importance": 0.090184
-    },
-    {
-      "feature": "NBR_pre",
-      "importance": 0.040087
-    },
-    {
-      "feature": "NBR_post",
-      "importance": 0.213648
-    },
-    {
-      "feature": "elevation_m",
-      "importance": 0.004994
-    },
-    {
-      "feature": "slope_deg",
-      "importance": 0.000654
-    },
-    {
-      "feature": "temperature_2m",
-      "importance": 0.011085
-    },
-    {
-      "feature": "total_precipitation_sum",
-      "importance": 0.001998
-    }
-  ],
-  "feature_names": [
-    "dNBR",
-    "NDVI_pre",
-    "NDVI_post",
-    "NBR_pre",
-    "NBR_post",
-    "elevation_m",
-    "slope_deg",
-    "temperature_2m",
-    "total_precipitation_sum"
-  ],
-  "feature_groups": [
-    "sentinel2",
-    "terrain",
-    "climate"
-  ],
-  "n_training_samples": 100000,
-  "n_field_plots": 0,
-  "scenes": {
-    "s2_pre": 1,
-    "s2_post": 1
-  },
+  "confusion_matrix": null,
+  "feature_importance": [],
+  "feature_names": [],
+  "feature_groups": [],
   "data_sources": null,
   "warnings": [
     "No data manifest found: data provenance is not recorded for this run",
-    "data/pre has no SCL.tif: clouds are not masked for this scene",
-    "data/post has no SCL.tif: clouds are not masked for this scene",
-    "No usable field plots in 'field_plots'",
-    "Training on dNBR proxy labels: the reported accuracy is agreement with dNBR thresholds, not accuracy against real burn severity"
+    "Hotspots table found but --fire-start/--fire-end not given: skipped",
+    "No model was trained (no pixel has valid values for every feature); zones use the dNBR threshold fallback."
   ]
 }

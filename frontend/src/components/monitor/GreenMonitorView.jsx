@@ -5,6 +5,7 @@ import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Too
 import { useZones } from '@/components/ZonesProvider'
 import { Badge, PageContainer } from '@/components/ui'
 import { useApiAll } from '@/hooks/useApi'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const monitoringPath = (zoneId) => `/zones/${zoneId}/monitoring`
 const TICK = { fill: '#6F778E', fontSize: 11, fontFamily: 'var(--font-mono)' }
@@ -13,10 +14,7 @@ const METRICS = {
   ndvi: { label: 'NDVI', restored: 'restored_ndvi', unrestored: 'unrestored_ndvi' },
   nbr: { label: 'NBR', restored: 'restored_nbr', unrestored: 'unrestored_nbr' },
 }
-const RESOLUTIONS = {
-  monthly: { label: 'Bulanan', key: 'monthly_series' },
-  quarterly: { label: 'Kuartalan', key: 'series' },
-}
+const RESOLUTION_KEYS = { monthly: 'monitor.monthly', quarterly: 'monitor.quarterly' }
 const STATUSES = [
   { match: 'Kritis', tone: 'error', dot: '#EF4444' },
   { match: 'Awal', tone: 'warning', dot: '#F59E0B' },
@@ -51,14 +49,18 @@ function Stat({ label, value, children }) {
 
 export default function GreenMonitorView() {
   const { zones, selected, setSelected, source } = useZones()
+  const { locale, t } = useI18n()
   const [metric, setMetric] = useState('ndvi')
   const [resolution, setResolution] = useState('monthly')
+  const resolutions = Object.fromEntries(
+    Object.entries(RESOLUTION_KEYS).map(([key, labelKey]) => [key, { label: t(labelKey), key: key === 'monthly' ? 'monthly_series' : 'series' }]),
+  )
   const zone = zones.find((z) => z.id === selected) ?? zones[0]
   const { data: monitoring, loading, failed } = useApiAll(source === 'api' ? zones.map((z) => z.id) : [], monitoringPath)
   const mon = monitoring[zone.id]
 
   const m = METRICS[metric]
-  const points = mon?.[RESOLUTIONS[resolution].key] ?? []
+  const points = mon?.[resolutions[resolution].key] ?? []
   const chartData = points.map((p) => ({
     label: p.period,
     restored: p[m.restored],
@@ -74,22 +76,28 @@ export default function GreenMonitorView() {
     ...s,
     count: rows.filter((r) => r.mon && statusStyle(r.mon.recovery_status).match === s.match).length,
   }))
-  const emptyText = loading ? 'Memuat data pemantauan…' : 'Time-series tidak tersedia — backend tidak terjangkau.'
+  const statusLabel = (status = '') => {
+    if (status.includes('Kritis')) return t('monitor.critical')
+    if (status.includes('Awal')) return t('monitor.early')
+    if (status.includes('Progresif')) return t('monitor.progressive')
+    return status
+  }
+  const emptyText = loading ? t('monitor.loading') : t('monitor.unavailable')
 
   return (
     <PageContainer>
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="font-display text-2xl font-bold">Pemantauan tren vegetasi (time-series NDVI &amp; NBR)</h1>
+          <h1 className="font-display text-2xl font-bold">{t('monitor.title')}</h1>
           <p className="mt-1 text-sm text-muted">
-            Pembandingan zona yang direstorasi dengan zona tanpa intervensi terhadap baseline hutan gambut sehat.
+            {t('monitor.description')}
           </p>
         </div>
         {mon && (
           <div className="flex flex-wrap gap-2">
             {statusCounts.map((s) => (
               <Badge key={s.match} tone={s.tone} dot={s.dot}>
-                {s.match === 'Kritis' ? 'Stagnan / kritis' : s.match === 'Awal' ? 'Regenerasi awal' : 'Pemulihan progresif'}: {s.count} zona
+                {s.match === 'Kritis' ? t('monitor.critical') : s.match === 'Awal' ? t('monitor.early') : t('monitor.progressive')}: {s.count} {t('monitor.zone')}
               </Badge>
             ))}
           </div>
@@ -98,25 +106,25 @@ export default function GreenMonitorView() {
 
       {failed > 0 && (
         <p role="alert" className="rounded-md bg-warn-soft px-3 py-2 text-sm text-warn-ink">
-          Data pemantauan untuk {failed} zona gagal dimuat.
+          {t('monitor.failed', { count: failed })}
         </p>
       )}
 
       {mon && (
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Ringkasan zona terpilih">
-          <Stat label="Total area terdampak" value={`${mon.total_impacted_ha.toLocaleString('id-ID', { maximumFractionDigits: 1 })} Ha`} />
-          <Stat label="Pemulihan kanopi" value={mon.canopy_recovery_percent != null ? `${mon.canopy_recovery_percent}%` : '—'} />
-          <Stat label="Indeks kesehatan gambut" value={mon.peat_health_index != null ? mon.peat_health_index.toFixed(1) : '—'} />
-          <Stat label="Status pemulihan" value={<Badge tone={statusStyle(mon.recovery_status).tone} dot={statusStyle(mon.recovery_status).dot}>{mon.recovery_status}</Badge>} />
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label={t('monitor.conditionTitle')}>
+          <Stat label={t('monitor.affectedArea')} value={`${mon.total_impacted_ha.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US', { maximumFractionDigits: 1 })} Ha`} />
+          <Stat label={t('monitor.canopyRecovery')} value={mon.canopy_recovery_percent != null ? `${mon.canopy_recovery_percent}%` : '—'} />
+          <Stat label={t('monitor.peatHealth')} value={mon.peat_health_index != null ? mon.peat_health_index.toFixed(1) : '—'} />
+          <Stat label={t('monitor.recoveryStatus')} value={<Badge tone={statusStyle(mon.recovery_status).tone} dot={statusStyle(mon.recovery_status).dot}>{statusLabel(mon.recovery_status)}</Badge>} />
         </section>
       )}
 
       <section className="rounded-lg border border-line bg-white p-5 shadow-sm">
         <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-base font-semibold">Kurva pemulihan indeks vegetasi</h2>
+            <h2 className="font-display text-base font-semibold">{t('monitor.curveTitle')}</h2>
             <label className="mt-1 flex items-center gap-2 text-xs text-outline">
-              Zona
+              {t('monitor.zoneLabel')}
               <select
                 value={zone.id} onChange={(e) => setSelected(e.target.value)}
                 className="rounded border border-line bg-white px-2 py-1 text-xs text-ink"
@@ -126,8 +134,8 @@ export default function GreenMonitorView() {
             </label>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Segmented value={metric} onChange={setMetric} options={METRICS} label="Indeks" />
-            <Segmented value={resolution} onChange={setResolution} options={RESOLUTIONS} label="Resolusi waktu" />
+            <Segmented value={metric} onChange={setMetric} options={METRICS} label={t('monitor.index')} />
+            <Segmented value={resolution} onChange={setResolution} options={resolutions} label={t('monitor.resolution')} />
           </div>
         </header>
 
@@ -137,10 +145,10 @@ export default function GreenMonitorView() {
           <>
             <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
               {metric === 'ndvi' && baseline != null && (
-                <li className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed border-outline" />Baseline gambut sehat (NDVI {baseline.toFixed(2)})</li>
+                <li className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed border-outline" />{t('monitor.healthyBaseline')} (NDVI {baseline.toFixed(2)})</li>
               )}
-              <li className="flex items-center gap-2"><span className="h-0.5 w-5 bg-forest" />Direstorasi</li>
-              <li className="flex items-center gap-2"><span className="h-0.5 w-5 bg-hydro" />Kontrol (tanpa intervensi)</li>
+              <li className="flex items-center gap-2"><span className="h-0.5 w-5 bg-forest" />{t('monitor.restored')}</li>
+              <li className="flex items-center gap-2"><span className="h-0.5 w-5 bg-hydro" />{t('monitor.control')}</li>
             </ul>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -160,10 +168,10 @@ export default function GreenMonitorView() {
                     formatter={(v) => (typeof v === 'number' ? v.toFixed(3) : v)}
                   />
                   {metric === 'ndvi' && (
-                    <Area type="monotone" dataKey="baseline" name="Baseline sehat" stroke="#6F778E" strokeWidth={1.5} strokeDasharray="6 4" fill="transparent" />
+                    <Area type="monotone" dataKey="baseline" name={t('monitor.healthyBaseline')} stroke="#6F778E" strokeWidth={1.5} strokeDasharray="6 4" fill="transparent" />
                   )}
-                  <Area type="monotone" dataKey="restored" name={`${m.label} direstorasi`} stroke="#10B981" strokeWidth={3} fill="url(#restoredFill)" />
-                  <Area type="monotone" dataKey="unrestored" name={`${m.label} kontrol`} stroke="#0284C7" strokeWidth={2.5} fill="transparent" />
+                  <Area type="monotone" dataKey="restored" name={`${m.label} ${t('monitor.restored').toLowerCase()}`} stroke="#10B981" strokeWidth={3} fill="url(#restoredFill)" />
+                  <Area type="monotone" dataKey="unrestored" name={`${m.label} ${t('monitor.control').toLowerCase()}`} stroke="#0284C7" strokeWidth={2.5} fill="transparent" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -173,20 +181,20 @@ export default function GreenMonitorView() {
 
       <section className="rounded-lg border border-line bg-white shadow-sm">
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
-          <h2 className="font-display text-base font-semibold">Kondisi pemulihan per zona</h2>
-          <span className="text-xs text-outline">Klik nama zona untuk menampilkannya di grafik</span>
+          <h2 className="font-display text-base font-semibold">{t('monitor.conditionTitle')}</h2>
+          <span className="text-xs text-outline">{t('monitor.chartHint')}</span>
         </header>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="bg-surface text-xs text-muted">
               <tr>
-                <th className="px-5 py-2.5 font-semibold">Zona &amp; luas</th>
-                <th className="px-3 py-2.5 font-semibold">NDVI</th>
-                <th className="px-3 py-2.5 font-semibold">NBR pra → pasca</th>
-                <th className="px-3 py-2.5 font-semibold">TMAT</th>
-                <th className="px-3 py-2.5 font-semibold">Pemulihan kanopi</th>
-                <th className="px-3 py-2.5 font-semibold">Indeks kesehatan gambut</th>
-                <th className="px-5 py-2.5 font-semibold">Status pemulihan</th>
+                <th className="px-5 py-2.5 font-semibold">{t('monitor.area')}</th>
+                <th className="px-3 py-2.5 font-semibold">{t('monitor.ndvi')}</th>
+                <th className="px-3 py-2.5 font-semibold">{t('monitor.nbr')}</th>
+                <th className="px-3 py-2.5 font-semibold">{t('monitor.waterTable')}</th>
+                <th className="px-3 py-2.5 font-semibold">{t('monitor.canopyRecovery')}</th>
+                <th className="px-3 py-2.5 font-semibold">{t('monitor.peatHealth')}</th>
+                <th className="px-5 py-2.5 font-semibold">{t('monitor.recoveryStatus')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -204,7 +212,7 @@ export default function GreenMonitorView() {
                     <td className="px-3 py-3 font-mono">{z.mon?.canopy_recovery_percent != null ? `${z.mon.canopy_recovery_percent}%` : '—'}</td>
                     <td className="px-3 py-3 font-mono">{z.mon?.peat_health_index != null ? z.mon.peat_health_index.toFixed(1) : '—'}</td>
                     <td className="px-5 py-3">
-                      {z.mon ? <Badge tone={st.tone} dot={st.dot}>{z.mon.recovery_status}</Badge> : '—'}
+                      {z.mon ? <Badge tone={st.tone} dot={st.dot}>{statusLabel(z.mon.recovery_status)}</Badge> : '—'}
                     </td>
                   </tr>
                 )

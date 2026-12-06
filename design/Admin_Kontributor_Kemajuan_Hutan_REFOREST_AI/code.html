@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin: Kontributor &amp; Kemajuan Hutan — REFOREST AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#0F5132',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#B0F1C7',
+            'on-primary-container': '#002111',
+            'forest-emerald': '#10B981',
+            'on-forest-emerald': '#002113',
+            'secondary': '#006398',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#CCE5FF',
+            'on-secondary-container': '#001D31',
+            'hydrology-cyan': '#0284C7',
+            'severity-amber': '#F59E0B',
+            'severity-orange': '#EA580C',
+            'severity-crimson': '#EF4444',
+            'error': '#B91A24',
+            'on-error': '#FFFFFF',
+            'error-container': '#FFDAD7',
+            'on-error-container': '#410004',
+            'warning-container': '#FFEEDE',
+            'on-warning-container': '#472A00',
+            'surface': '#F8FAFC',
+            'on-surface': '#0F172A',
+            'surface-container-lowest': '#FFFFFF',
+            'surface-container-low': '#F1F5F9',
+            'surface-container': '#E2E8F0',
+            'surface-container-high': '#CBD5E1',
+            'on-surface-variant': '#3F465C',
+            'outline': '#6F778E',
+            'outline-variant': '#CBD5E1',
+            'map-surface': '#0F172A',
+            'on-map-surface': '#F8FAFC',
+            'inspector-surface': '#1E293B',
+            'on-inspector-surface': '#F8FAFC',
+            'inspector-border': '#334155',
+            'inspector-muted': '#94A3B8',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '32px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Archivo"', 'sans-serif'],
+            'headline': ['"Archivo"', 'sans-serif'],
+            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'drawer-enter': '220ms',
+            'drawer-exit': '150ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'drawer-enter': '0ms',
+            'drawer-exit': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+  </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- DEDICATED ADMIN TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-30 bg-inspector-surface text-on-inspector-surface border-b border-inspector-border px-gutter-lg py-gutter-sm">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-sm bg-forest-emerald text-on-forest-emerald flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+            </div>
+            <div>
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-inspector-surface tracking-tight block">REFOREST AI · ADMIN</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-inspector-muted block">KHDTK Tumbang Nusa</span>
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Menu Admin REFOREST AI">
+          <div class="bg-map-surface p-gutter-xs rounded border border-inspector-border inline-flex">
+            <div role="tablist" aria-label="Menu Admin" class="flex flex-wrap items-center gap-gutter-xs">
+              <a href="../admin-operations/AdminOperations.html" role="tab" aria-selected="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-forest-emerald text-on-forest-emerald font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+                <span data-design-text-token="label-lg">Operasional &amp; Kontributor</span>
+              </a>
+              <a href="../admin-ingest/AdminIngest.html" role="tab" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-inspector-muted hover:text-on-inspector-surface font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+                <span data-design-text-token="label-lg">Ingesti Area &amp; GeoTIFF</span>
+              </a>
+            </div>
+          </div>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <a href="../geospatial-map/GeospatialMap.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm border border-inspector-border text-on-inspector-surface hover:border-forest-emerald font-label text-label-sm transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+            <span>Lihat situs publik</span>
+          </a>
+
+          <div class="hidden sm:flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-map-surface border border-inspector-border">
+            <span class="material-symbols-outlined text-forest-emerald text-[16px]" aria-hidden="true">account_circle</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-inspector-surface">Dr. Hendra W. · Admin</span>
+          </div>
+
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-error text-on-error font-label text-label-sm hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">logout</span>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN ADMIN OPERATIONS CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-section flex flex-col gap-gutter-lg">
+
+      <!-- Page Header -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs max-w-prose">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">admin_panel_settings</span>
+              <span data-design-text-token="label-sm">Admin Operasional Lapangan</span>
+            </span>
+          </div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Data Kontributor &amp; Kemajuan Perawatan Hutan</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Kelola pendaftar kontribusi masyarakat serta catat laporan berkala perkembangan vegetasi dan hidrologi pascaperawatan di KHDTK Tumbang Nusa.
+          </p>
+        </div>
+
+        <a href="../green-monitor/GreenMonitor.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+          <span data-design-text-token="label-lg">Lihat Grafik Green Monitor</span>
+        </a>
+      </section>
+
+      <!-- SECTION 1: PENGELOLAAN PROGRAM / MITRA YANG MEMBUKA KONTRIBUSI -->
+      <section aria-label="Pengelolaan Program dan Mitra Kontribusi" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Pengelolaan Program &amp; Mitra Kontribusi</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Buka atau tutup penerimaan kontribusi per program mitra; data pendaftar di bawah otomatis tertaut ke program aktif.</p>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">3 Program Aktif</span>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <div>
+                <span class="font-mono text-mono-sm text-primary block">PRG-01 · TN-04</span>
+                <h3 class="font-title text-title-md text-on-surface">Reboisasi Blok Kanal Timur</h3>
+                <p class="font-body text-body-sm text-on-surface-variant">Mitra: BPSILHK KHDTK Tumbang Nusa</p>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Terbuka</span>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant font-mono text-mono-sm tabular-nums">
+              <span class="text-on-surface-variant">Relawan · Bibit</span>
+              <button type="button" onclick="toggleProgram(this)" class="font-label text-label-sm text-primary hover:underline">Tutup Program</button>
+            </div>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <div>
+                <span class="font-mono text-mono-sm text-secondary block">PRG-02 · TN-04 &amp; TN-07</span>
+                <h3 class="font-title text-title-md text-on-surface">Sekat Kanal &amp; Pipa TMAT</h3>
+                <p class="font-body text-body-sm text-on-surface-variant">Mitra: Tim Hidrologi Pulang Pisau</p>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Terbuka</span>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant font-mono text-mono-sm tabular-nums">
+              <span class="text-on-surface-variant">Peralatan · Dana</span>
+              <button type="button" onclick="toggleProgram(this)" class="font-label text-label-sm text-primary hover:underline">Tutup Program</button>
+            </div>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-xs">
+              <div>
+                <span class="font-mono text-mono-sm text-error block">PRG-03 · TN-05</span>
+                <h3 class="font-title text-title-md text-on-surface">Patroli &amp; Pompa Api Gambut</h3>
+                <p class="font-body text-body-sm text-on-surface-variant">Mitra: MPA Desa Tumbang Nusa</p>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Terbuka</span>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant font-mono text-mono-sm tabular-nums">
+              <span class="text-on-surface-variant">Peralatan · Dana</span>
+              <button type="button" onclick="toggleProgram(this)" class="font-label text-label-sm text-primary hover:underline">Tutup Program</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TWO-COLUMN WORKSPACE: CONTRIBUTORS TABLE (7 cols) + HYBRID VEGETATION MONITORING FORM (5 cols) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- LEFT (7 cols): Catatan Orang/Organisasi yang Berkontribusi (Privat Admin) -->
+        <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded overflow-hidden flex flex-col">
+          <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <div class="flex items-center gap-gutter-xs">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Pendaftar Kontribusi Masuk</h2>
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
+                  Privat Admin
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Kontak pribadi hanya tampil di panel admin dan tidak dikirim ke API publik</p>
+            </div>
+            <select id="contrib-type-filter" aria-label="Saring Jenis Kontribusi" onchange="filterContributors(this.value)" class="rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-label text-label-sm text-on-surface focus:ring-primary focus:border-primary">
+              <option value="all">Semua Jenis (4)</option>
+              <option value="Relawan">Relawan</option>
+              <option value="Bibit Pohon">Bibit Pohon</option>
+              <option value="Peralatan">Peralatan</option>
+              <option value="Dana">Dana</option>
+            </select>
+          </header>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant font-label text-label-sm text-on-surface-variant uppercase">
+                <tr>
+                  <th class="px-gutter-md py-gutter-sm">Kontributor (Privat)</th>
+                  <th class="px-gutter-md py-gutter-sm">Program Tujuan</th>
+                  <th class="px-gutter-md py-gutter-sm">Jenis &amp; Detail</th>
+                  <th class="px-gutter-md py-gutter-sm">Status</th>
+                  <th class="px-gutter-md py-gutter-sm text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="contributors-tbody" class="divide-y divide-outline-variant font-body text-body-sm">
+                <tr data-contrib="Relawan" class="contrib-row hover:bg-surface-container-low transition-colors">
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="font-title text-title-md text-on-surface block">Raka Pratama</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant">0812-5140-8821 (Privat)</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="font-mono text-mono-sm text-primary block">PRG-01 · TN-04</span>
+                    <span class="text-on-surface-variant">BPSILHK KHDTK</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="inline-block px-gutter-xs py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm mb-gutter-xs">Relawan</span>
+                    <span class="block text-on-surface-variant">Penanaman (3 Hari)</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md status-cell">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Menunggu</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <button type="button" onclick="verifyContributor(this)" class="px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container transition-colors">Verifikasi</button>
+                  </td>
+                </tr>
+
+                <tr data-contrib="Bibit Pohon" class="contrib-row hover:bg-surface-container-low transition-colors">
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="font-title text-title-md text-on-surface block">CV Rimba Kalimantan</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant">mitra@rimbakalteng.id</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="font-mono text-mono-sm text-primary block">PRG-01 · TN-04</span>
+                    <span class="text-on-surface-variant">BPSILHK KHDTK</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="inline-block px-gutter-xs py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm mb-gutter-xs">Bibit Pohon</span>
+                    <span class="block text-on-surface-variant tabular-nums">500 Bibit Balangeran</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md status-cell">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Menunggu</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <button type="button" onclick="verifyContributor(this)" class="px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container transition-colors">Verifikasi</button>
+                  </td>
+                </tr>
+
+                <tr data-contrib="Peralatan" class="contrib-row hover:bg-surface-container-low transition-colors">
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="font-title text-title-md text-on-surface block">Komunitas Drone Kalteng</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant">0852-4901-3310 (Privat)</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="font-mono text-mono-sm text-error block">PRG-03 · TN-05</span>
+                    <span class="text-on-surface-variant">MPA Tumbang Nusa</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="inline-block px-gutter-xs py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm mb-gutter-xs">Peralatan</span>
+                    <span class="block text-on-surface-variant">2 Pompa Alkon &amp; Selang</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md status-cell">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Terverifikasi</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <span class="font-label text-label-sm text-on-surface-variant">Terjadwal</span>
+                  </td>
+                </tr>
+
+                <tr data-contrib="Dana" class="contrib-row hover:bg-surface-container-low transition-colors">
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="font-title text-title-md text-on-surface block">Siti Rahmawati</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant">siti.rahma@mail.id</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="font-mono text-mono-sm text-secondary block">PRG-02 · TN-04</span>
+                    <span class="text-on-surface-variant">Tim Hidrologi</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md">
+                    <span class="inline-block px-gutter-xs py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm mb-gutter-xs">Dana</span>
+                    <span class="block text-on-surface-variant tabular-nums">Rp 3.500.000</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md status-cell">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Terverifikasi</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-md text-right">
+                    <span class="font-label text-label-sm text-on-surface-variant">Tercatat</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT (5 cols): Form Input Pemantauan Vegetasi (Sumber Hybrid · Append-Only) -->
+        <div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+          <header>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Input Pemantauan Vegetasi</h2>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Entri Baru (Append-Only)</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Setiap pengamatan menambah entri baru tanpa menimpa histori sebelumnya</p>
+          </header>
+
+          <form id="progress-form" onsubmit="submitMonitoring(event)" class="flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <div>
+                <label for="care-zone" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface block mb-gutter-xs">Zona Pengamatan</label>
+                <select id="care-zone" class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-body text-body-sm text-on-surface focus:ring-primary focus:border-primary">
+                  <option value="TN-04 · Blok Kanal Timur">TN-04 · Blok Kanal Timur</option>
+                  <option value="TN-07 · Kubah Selatan">TN-07 · Kubah Selatan</option>
+                  <option value="TN-02 · Sektor Tengah">TN-02 · Sektor Tengah</option>
+                  <option value="TN-05 · Koridor Eks-PLG">TN-05 · Koridor Eks-PLG</option>
+                </select>
+              </div>
+              <div>
+                <label for="care-date" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface block mb-gutter-xs">Tanggal Pengamatan</label>
+                <input id="care-date" type="date" value="2024-11-28" class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface focus:ring-primary focus:border-primary" required>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <div>
+                <label for="obs-source" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface block mb-gutter-xs">Sumber Pengamatan</label>
+                <select id="obs-source" onchange="handleSourceChange(this.value)" class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-body text-body-sm text-on-surface focus:ring-primary focus:border-primary">
+                  <option value="Lapangan">Lapangan (Survei Plot)</option>
+                  <option value="Satelit">Satelit (Sentinel-2)</option>
+                  <option value="Impor">Impor (Unggah CSV)</option>
+                </select>
+              </div>
+              <div>
+                <label for="obs-ref" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface block mb-gutter-xs">Pengamat / Referensi Data</label>
+                <input id="obs-ref" type="text" value="Budi S. (Plot-04)" placeholder="Nama pengamat atau ID citra" class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-body text-body-sm text-on-surface focus:ring-primary focus:border-primary" required>
+              </div>
+            </div>
+
+            <!-- CSV Upload + Preview & Validation (Shown when Sumber = Impor) -->
+            <div id="csv-import-panel" class="hidden bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <label for="csv-file-input" class="font-label text-label-sm text-on-surface">Unggah Berkas CSV Pengamatan</label>
+                <span id="csv-validation-badge" class="px-gutter-xs py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">2 Baris Valid</span>
+              </div>
+              <input id="csv-file-input" type="file" accept=".csv" class="font-mono text-mono-sm text-on-surface-variant" onchange="validateCsvMock(this.files)">
+              <div class="overflow-x-auto bg-surface-container-lowest border border-outline-variant rounded-sm p-gutter-xs">
+                <table class="w-full text-left font-mono text-mono-sm tabular-nums">
+                  <thead class="text-on-surface-variant border-b border-outline-variant">
+                    <tr>
+                      <th class="py-0.5 pr-2">Zona</th>
+                      <th class="py-0.5 pr-2">NDVI</th>
+                      <th class="py-0.5 pr-2">TMAT</th>
+                      <th class="py-0.5">Validasi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="csv-preview-body">
+                    <tr>
+                      <td class="py-0.5 pr-2">TN-04</td>
+                      <td class="py-0.5 pr-2">0.31</td>
+                      <td class="py-0.5 pr-2">-64 cm</td>
+                      <td class="py-0.5 text-primary">OK</td>
+                    </tr>
+                    <tr>
+                      <td class="py-0.5 pr-2">TN-07</td>
+                      <td class="py-0.5 pr-2">0.47</td>
+                      <td class="py-0.5 pr-2">-38 cm</td>
+                      <td class="py-0.5 text-primary">OK</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div>
+                <label for="obs-ndvi" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface block mb-gutter-xs">NDVI (Opsional)</label>
+                <input id="obs-ndvi" type="number" step="0.01" min="-1" max="1" value="0.46" placeholder="0.46" class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface tabular-nums focus:ring-primary focus:border-primary">
+              </div>
+              <div>
+                <label for="obs-nbr" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface block mb-gutter-xs">NBR (Opsional)</label>
+                <input id="obs-nbr" type="number" step="0.01" min="-1" max="1" value="0.31" placeholder="0.31" class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface tabular-nums focus:ring-primary focus:border-primary">
+              </div>
+            </div>
+
+            <!-- Conditional / Optional Field Measurements -->
+            <div id="field-metrics-group" class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pengukuran Lapangan (Opsional / Kondisional)</span>
+              </div>
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <div>
+                  <label for="care-survival" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface block mb-gutter-xs">Hidup (%)</label>
+                  <input id="care-survival" type="number" min="0" max="100" value="84" placeholder="—" class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface tabular-nums focus:ring-primary focus:border-primary">
+                </div>
+                <div>
+                  <label for="care-height" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface block mb-gutter-xs">Tinggi (cm)</label>
+                  <input id="care-height" type="number" min="0" value="145" placeholder="—" class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface tabular-nums focus:ring-primary focus:border-primary">
+                </div>
+                <div>
+                  <label for="care-tmat" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface block mb-gutter-xs">TMAT (cm)</label>
+                  <input id="care-tmat" type="number" value="-28" placeholder="—" class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface tabular-nums focus:ring-primary focus:border-primary">
+                </div>
+              </div>
+            </div>
+
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container transition-colors duration-state-change mt-gutter-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+              <span data-design-text-token="label-lg">Tambah Entri Pemantauan</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- HISTORI PEMANTAUAN VEGETASI (HYBRID · APPEND-ONLY + ALUR KOREKSI) -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+        <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Histori Pemantauan Vegetasi (Sumber Hybrid)</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Histori bersifat append-only; perbaikan salah input dicatat sebagai entri koreksi berjejak audit</p>
+          </div>
+          <span id="log-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">3 Entri Tercatat</span>
+        </header>
+
+        <!-- Inline Correction Audit Form (Hidden by default, opens on clicking Koreksi) -->
+        <div id="correction-panel" class="hidden bg-warning-container/40 border-b border-outline-variant px-gutter-lg py-gutter-md">
+          <form onsubmit="submitCorrection(event)" class="flex flex-col md:flex-row md:items-end gap-gutter-sm">
+            <div class="flex-1">
+              <label for="corr-old" class="font-label text-label-sm text-on-surface block mb-gutter-xs">Nilai Lama (Tercatat)</label>
+              <input id="corr-old" type="text" readonly class="w-full rounded-sm border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface-variant">
+            </div>
+            <div class="flex-1">
+              <label for="corr-new" class="font-label text-label-sm text-on-surface block mb-gutter-xs">Nilai Koreksi Baru</label>
+              <input id="corr-new" type="text" placeholder="Contoh: 0.66 / 0.49 · 91%" class="w-full rounded-sm border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-surface" required>
+            </div>
+            <div class="flex-1">
+              <label for="corr-reason" class="font-label text-label-sm text-on-surface block mb-gutter-xs">Alasan Koreksi (Audit)</label>
+              <input id="corr-reason" type="text" placeholder="Contoh: Salah ketik angka lapangan" class="w-full rounded-sm border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-sm text-on-surface" required>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="submit" class="px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm">Simpan Koreksi</button>
+              <button type="button" onclick="document.getElementById(&#39;correction-panel&#39;).classList.add(&#39;hidden&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface">Batal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low border-b border-outline-variant font-label text-label-sm text-on-surface-variant uppercase">
+              <tr>
+                <th class="px-gutter-lg py-gutter-sm">Tanggal</th>
+                <th class="px-gutter-md py-gutter-sm">Zona</th>
+                <th class="px-gutter-md py-gutter-sm">Sumber</th>
+                <th class="px-gutter-md py-gutter-sm">NDVI / NBR</th>
+                <th class="px-gutter-md py-gutter-sm">Hidup · Tinggi · TMAT</th>
+                <th class="px-gutter-md py-gutter-sm">Pengamat / Referensi</th>
+                <th class="px-gutter-lg py-gutter-sm text-right">Audit</th>
+              </tr>
+            </thead>
+            <tbody id="progress-tbody" class="divide-y divide-outline-variant font-body text-body-sm">
+              <tr class="hover:bg-surface-container-low transition-colors">
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm tabular-nums">2024-11-20</td>
+                <td class="px-gutter-md py-gutter-md font-title text-title-md">TN-02 · Sektor Tengah</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Lapangan</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-sm tabular-nums">0.64 / 0.48</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-sm tabular-nums">89% · 168 cm · -26 cm</td>
+                <td class="px-gutter-md py-gutter-md text-on-surface-variant">Rimbawan: Budi S. (Plot-02)</td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <button type="button" onclick="openCorrection(&#39;0.64 / 0.48 · 89%&#39;)" class="font-label text-label-sm text-primary hover:underline">Koreksi</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container-low transition-colors">
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm tabular-nums">2024-11-18</td>
+                <td class="px-gutter-md py-gutter-md font-title text-title-md">TN-04 · Blok Kanal Timur</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Satelit</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-sm tabular-nums">0.28 / 0.14</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant">— · — · —</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant">S2B_L2A_20241118</td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <button type="button" onclick="openCorrection(&#39;0.28 / 0.14&#39;)" class="font-label text-label-sm text-primary hover:underline">Koreksi</button>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container-low transition-colors">
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm tabular-nums">2024-11-12</td>
+                <td class="px-gutter-md py-gutter-md font-title text-title-md">TN-07 · Kubah Selatan</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Impor</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-sm tabular-nums">0.44 / 0.29</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-sm tabular-nums">78% · 122 cm · -42 cm</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant">CSV_UPR_Q4_2024</td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <button type="button" onclick="openCorrection(&#39;0.44 / 0.29 · 78%&#39;)" class="font-label text-label-sm text-primary hover:underline">Koreksi</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LOG KEGIATAN PERAWATAN LAPANGAN (TERPISAH DARI HISTORI PEMANTAUAN) -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded overflow-hidden">
+        <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between">
+          <div>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Log Kegiatan Perawatan Lapangan</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Catatan operasional pemeliharaan fisik terpisah dari histori pemantauan vegetasi</p>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Mockup UI · Siap Integrasi API Next.js</span>
+        </header>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low border-b border-outline-variant font-label text-label-sm text-on-surface-variant uppercase">
+              <tr>
+                <th class="px-gutter-lg py-gutter-sm">Tanggal</th>
+                <th class="px-gutter-md py-gutter-sm">Zona</th>
+                <th class="px-gutter-md py-gutter-sm">Kegiatan Perawatan</th>
+                <th class="px-gutter-lg py-gutter-sm">Pelaksana Lapangan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant font-body text-body-sm">
+              <tr class="hover:bg-surface-container-low transition-colors">
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm tabular-nums">2024-11-19</td>
+                <td class="px-gutter-md py-gutter-md font-title text-title-md">TN-02 · Sektor Tengah</td>
+                <td class="px-gutter-md py-gutter-md text-on-surface">Penyiangan Gulma Pakis (ANR) — 14 Ha</td>
+                <td class="px-gutter-lg py-gutter-md text-on-surface-variant">Koperasi Tani Hutan Gambut Lestari</td>
+              </tr>
+              <tr class="hover:bg-surface-container-low transition-colors">
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-sm tabular-nums">2024-11-10</td>
+                <td class="px-gutter-md py-gutter-md font-title text-title-md">TN-04 · Blok Kanal Timur</td>
+                <td class="px-gutter-md py-gutter-md text-on-surface">Penguatan 2 Unit Sekat Kanal Kayu Ulin</td>
+                <td class="px-gutter-lg py-gutter-md text-on-surface-variant">Tim Hidrologi Gambut Pulang Pisau</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function toggleProgram(btn) {
+      const card = btn.closest('article');
+      const badge = card.querySelector('span.rounded-full');
+      const isOpen = badge.textContent.trim() === 'Terbuka';
+      badge.textContent = isOpen ? 'Ditutup' : 'Terbuka';
+      badge.className = isOpen ?
+        'px-gutter-sm py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm' :
+        'px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm';
+      btn.textContent = isOpen ? 'Buka Program' : 'Tutup Program';
+    }
+
+    function filterContributors(val) {
+      document.querySelectorAll('.contrib-row').forEach(row => {
+        row.style.display = (val === 'all' || row.dataset.contrib === val) ? 'table-row' : 'none';
+      });
+    }
+
+    function verifyContributor(btn) {
+      const row = btn.closest('tr');
+      const cell = row.querySelector('.status-cell');
+      cell.replaceChildren();
+      const badge = document.createElement('span');
+      badge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm';
+      badge.textContent = 'Terverifikasi';
+      cell.appendChild(badge);
+
+      const done = document.createElement('span');
+      done.className = 'font-label text-label-sm text-on-surface-variant';
+      done.textContent = 'Terjadwal';
+      btn.replaceWith(done);
+    }
+
+    function handleSourceChange(src) {
+      const csvPanel = document.getElementById('csv-import-panel');
+      const fieldGroup = document.getElementById('field-metrics-group');
+      csvPanel.classList.toggle('hidden', src !== 'Impor');
+      fieldGroup.classList.toggle('opacity-50', src === 'Satelit');
+    }
+
+    function validateCsvMock(files) {
+      if (files && files.length > 0) {
+        document.getElementById('csv-validation-badge').textContent = `${files[0].name} · Valid`;
+      }
+    }
+
+    function openCorrection(oldVal) {
+      document.getElementById('corr-old').value = oldVal;
+      document.getElementById('correction-panel').classList.remove('hidden');
+    }
+
+    function submitCorrection(e) {
+      e.preventDefault();
+      const tbody = document.getElementById('progress-tbody');
+      const tr = document.createElement('tr');
+      tr.className = 'bg-warning-container/25';
+
+      const vals = [
+        new Date().toISOString().slice(0, 10),
+        'Koreksi Audit',
+        'Koreksi',
+        document.getElementById('corr-new').value,
+        `Lama: ${document.getElementById('corr-old').value}`,
+        `Dr. Hendra W. · Alasan: ${document.getElementById('corr-reason').value}`,
+        'Tercatat'
+      ];
+      vals.forEach((v, i) => {
+        const td = document.createElement('td');
+        td.className = i === 0 ? 'px-gutter-lg py-gutter-md font-mono text-mono-sm tabular-nums' : 'px-gutter-md py-gutter-md font-body text-body-sm';
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      tbody.prepend(tr);
+      document.getElementById('correction-panel').classList.add('hidden');
+      document.getElementById('log-count').textContent = tbody.children.length + ' Entri Tercatat';
+    }
+
+    function submitMonitoring(e) {
+      e.preventDefault();
+      const tbody = document.getElementById('progress-tbody');
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-surface-container-low transition-colors';
+
+      const dateTd = document.createElement('td');
+      dateTd.className = 'px-gutter-lg py-gutter-md font-mono text-mono-sm tabular-nums';
+      dateTd.textContent = document.getElementById('care-date').value;
+
+      const zoneTd = document.createElement('td');
+      zoneTd.className = 'px-gutter-md py-gutter-md font-title text-title-md';
+      zoneTd.textContent = document.getElementById('care-zone').value;
+
+      const srcTd = document.createElement('td');
+      srcTd.className = 'px-gutter-md py-gutter-md';
+      const srcBadge = document.createElement('span');
+      srcBadge.className = 'px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm';
+      srcBadge.textContent = document.getElementById('obs-source').value;
+      srcTd.appendChild(srcBadge);
+
+      const ndviVal = document.getElementById('obs-ndvi').value || '—';
+      const nbrVal = document.getElementById('obs-nbr').value || '—';
+      const idxTd = document.createElement('td');
+      idxTd.className = 'px-gutter-md py-gutter-md font-mono text-mono-sm tabular-nums';
+      idxTd.textContent = `${ndviVal} / ${nbrVal}`;
+
+      const surv = document.getElementById('care-survival').value ? `${document.getElementById('care-survival').value}%` : '—';
+      const hgt = document.getElementById('care-height').value ? `${document.getElementById('care-height').value} cm` : '—';
+      const tmat = document.getElementById('care-tmat').value ? `${document.getElementById('care-tmat').value} cm` : '—';
+      const metTd = document.createElement('td');
+      metTd.className = 'px-gutter-md py-gutter-md font-mono text-mono-sm tabular-nums';
+      metTd.textContent = `${surv} · ${hgt} · ${tmat}`;
+
+      const refTd = document.createElement('td');
+      refTd.className = 'px-gutter-md py-gutter-md text-on-surface-variant';
+      refTd.textContent = document.getElementById('obs-ref').value;
+
+      const actTd = document.createElement('td');
+      actTd.className = 'px-gutter-lg py-gutter-md text-right';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'font-label text-label-sm text-primary hover:underline';
+      btn.textContent = 'Koreksi';
+      btn.onclick = () => openCorrection(`${ndviVal} / ${nbrVal}`);
+      actTd.appendChild(btn);
+
+      tr.append(dateTd, zoneTd, srcTd, idxTd, metTd, refTd, actTd);
+      tbody.prepend(tr);
+      document.getElementById('log-count').textContent = tbody.children.length + ' Entri Tercatat';
+    }
+
+  </script>
+
+</body>
+
+</html>

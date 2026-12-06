@@ -7,27 +7,28 @@ import { useZones } from '@/components/ZonesProvider'
 import { Badge, PageContainer } from '@/components/ui'
 import { useApiAll } from '@/hooks/useApi'
 import { priorityTone } from '@/lib/zones'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const recommendationPath = (zoneId) => `/zones/${zoneId}/recommendation`
-const number = (n) => n.toLocaleString('id-ID')
+const number = (value, locale) => value.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')
 
-function Recommendation({ rec, state }) {
+function Recommendation({ rec, state, locale, t }) {
   if (!rec) {
     return (
       <p className="text-sm text-muted">
-        {state === 'loading' ? 'Memuat rekomendasi…' : 'Rekomendasi belum tersedia (butuh backend).'}
+        {state === 'loading' ? t('eco.loading') : t('eco.unavailable')}
       </p>
     )
   }
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-semibold">Intervensi utama: {rec.strategy}</h3>
+      <h3 className="text-sm font-semibold">{t('eco.intervention')}: {rec.strategy}</h3>
       <ol className="space-y-1 text-sm text-muted">
         {[...rec.actions].sort((a, b) => a.step - b.step).map((a) => (
           <li key={a.step} className="flex gap-2">
             <span className="font-mono text-xs text-outline">{a.step}.</span>
             <span>
-              {a.action} <span className="text-outline">· tahun {a.target_year}</span>
+              {a.action} <span className="text-outline">· {t('eco.year')} {a.target_year}</span>
             </span>
           </li>
         ))}
@@ -36,7 +37,7 @@ function Recommendation({ rec, state }) {
         {rec.species.map((s) => (
           <li key={s.latin_name} className="rounded-full bg-white px-2.5 py-1 text-xs ring-1 ring-line">
             {s.common_name} <i className="text-outline">{s.latin_name}</i>
-            <span className="ml-1 font-mono text-primary">{number(s.seedlings_per_ha)}/ha</span>
+            <span className="ml-1 font-mono text-primary">{number(s.seedlings_per_ha, locale)}/ha</span>
           </li>
         ))}
       </ul>
@@ -44,7 +45,7 @@ function Recommendation({ rec, state }) {
   )
 }
 
-function EcoCard({ zone, rank, rec, state, onSimulate }) {
+function EcoCard({ zone, rank, rec, state, onSimulate, locale, t }) {
   return (
     <article className="flex flex-col gap-4 rounded-lg border border-line bg-white p-5 shadow-sm">
       <header className="flex items-start justify-between gap-3">
@@ -63,18 +64,18 @@ function EcoCard({ zone, rank, rec, state, onSimulate }) {
       </div>
 
       <div className="rounded-md bg-surface p-3">
-        <Recommendation rec={rec} state={state} />
+        <Recommendation rec={rec} state={state} locale={locale} t={t} />
       </div>
 
       <footer className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-3">
         <dl className="text-xs">
           <div className="flex gap-2">
-            <dt className="text-outline">Total bibit</dt>
-            <dd className="font-mono font-semibold">{rec ? number(rec.total_seedlings) : '—'}</dd>
+            <dt className="text-outline">{t('eco.seedlingsTotal')}</dt>
+            <dd className="font-mono font-semibold">{rec ? number(rec.total_seedlings, locale) : '—'}</dd>
           </div>
           <div className="mt-1 flex gap-2">
-            <dt className="text-outline">Kepadatan</dt>
-            <dd className="font-mono font-semibold">{rec ? `${number(rec.seedlings_per_ha)} bibit/ha` : '—'}</dd>
+            <dt className="text-outline">{t('eco.density')}</dt>
+            <dd className="font-mono font-semibold">{rec ? `${number(rec.seedlings_per_ha, locale)} ${t('eco.seedlingsPerHa')}` : '—'}</dd>
           </div>
         </dl>
         <Link
@@ -82,7 +83,7 @@ function EcoCard({ zone, rank, rec, state, onSimulate }) {
           onClick={onSimulate}
           className="shrink-0 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"
         >
-          Simulasi 3D
+          {t('eco.simulation')}
         </Link>
       </footer>
     </article>
@@ -91,6 +92,7 @@ function EcoCard({ zone, rank, rec, state, onSimulate }) {
 
 export default function EcoRecommendView() {
   const { zones, source, setSelected } = useZones()
+  const { locale, t } = useI18n()
   const [filter, setFilter] = useState('all')
   const { data: recs, loading, failed } = useApiAll(source === 'api' ? zones.map((z) => z.id) : [], recommendationPath)
   const state = loading ? 'loading' : 'idle'
@@ -131,9 +133,9 @@ export default function EcoRecommendView() {
     <PageContainer>
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="font-display text-2xl font-bold">Rekomendasi strategi restorasi per zona</h1>
+          <h1 className="font-display text-2xl font-bold">{t('eco.title')}</h1>
           <p className="mt-1 text-sm text-muted">
-            Diurutkan menurut prioritas restorasi, lalu nilai dNBR tertinggi. Strategi, spesies, dan jumlah bibit dihitung backend dari data zona.
+            {t('eco.description')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -141,34 +143,34 @@ export default function EcoRecommendView() {
             <Filter className="size-4 text-muted" />
             <select
               value={filter} onChange={(e) => setFilter(e.target.value)}
-              aria-label="Filter tingkat keparahan"
+              aria-label={t('eco.filter')}
               className="bg-transparent text-sm outline-none"
             >
-              <option value="all">Semua keparahan ({zones.length} zona)</option>
-              <option value="high">Sedang-tinggi &amp; tinggi</option>
-              <option value="low">Rendah – sedang-rendah</option>
+              <option value="all">{t('eco.all', { count: zones.length })}</option>
+              <option value="high">{t('eco.high')}</option>
+              <option value="low">{t('eco.low')}</option>
             </select>
           </div>
           <button
             onClick={exportCsv}
             disabled={exportable.length === 0}
-            title={exportable.length ? `Ekspor ${exportable.length} zona yang tampil` : 'Tidak ada rekomendasi untuk diekspor'}
+            title={exportable.length ? t('eco.exportCount', { count: exportable.length }) : t('eco.noExport')}
             className="flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Download className="size-4" /> Ekspor rencana (CSV)
+            <Download className="size-4" /> {t('eco.export')}
           </button>
         </div>
       </section>
 
       {failed > 0 && (
         <p role="alert" className="rounded-md bg-warn-soft px-3 py-2 text-sm text-warn-ink">
-          Rekomendasi untuk {failed} zona gagal dimuat.
+          {t('eco.failed', { count: failed })}
         </p>
       )}
 
-      <section aria-label="Daftar zona prioritas restorasi" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <section aria-label={t('eco.listLabel')} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((z, i) => (
-          <EcoCard key={z.id} zone={z} rank={i + 1} rec={recs[z.id]} state={state} onSimulate={() => setSelected(z.id)} />
+          <EcoCard key={z.id} zone={z} rank={i + 1} rec={recs[z.id]} state={state} onSimulate={() => setSelected(z.id)} locale={locale} t={t} />
         ))}
       </section>
     </PageContainer>

@@ -106,7 +106,7 @@ export function normalizeZones(collection) {
   })
 }
 
-export function formatDate(iso) {
+export function formatDate(iso, locale = 'id') {
   if (!iso) return '—'
-  return new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' })
 }

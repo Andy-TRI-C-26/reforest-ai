@@ -6,6 +6,7 @@ use std::sync::Arc;
 use tokio::fs;
 
 use crate::{
+    error::AppError,
     repository::ZoneRepository,
     routes::{monitoring, scenarios, zones},
     services::recommendations::recommendation,
@@ -44,6 +45,17 @@ async fn write_static_file(
         }),
     );
     Ok(())
+}
+
+async fn remove_static_file(
+    out_path: &Path,
+    rel_path: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    match fs::remove_file(out_path.join(rel_path)).await {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error.into()),
+    }
 }
 
 async fn load_terrain_heatmaps() -> Result<Vec<(String, Value)>, Box<dyn std::error::Error>> {
@@ -156,8 +168,15 @@ pub async fn generate_static(
             repo.get_burned_area_reference(1000).await?,
         );
 
-        let contribs = repo.get_contributions().await?;
-        bundle_data.insert("/api/contributions".to_owned(), contribs);
+        match repo.get_contributions().await {
+            Ok(contributions) => {
+                bundle_data.insert("/api/contributions".to_owned(), contributions);
+            }
+            Err(AppError::ContributionsNotFound) => {
+                remove_static_file(out_path, "api/contributions.json").await?;
+            }
+            Err(error) => return Err(error.into()),
+        }
 
         bundle_data.insert("/api/burn-events".to_owned(), json!(burn_evs));
         for (zone_id, heatmap) in &terrain_heatmaps {
@@ -293,17 +312,24 @@ pub async fn generate_static(
             .await?;
         }
 
-        let contribs = repo.get_contributions().await?;
-        let contribs_bytes = serde_json::to_vec_pretty(&contribs)?;
-        write_static_file(
-            out_path,
-            "api/contributions.json",
-            &contribs_bytes,
-            &mut files_manifest,
-            &mut total_bytes,
-            &mut file_count,
-        )
-        .await?;
+        match repo.get_contributions().await {
+            Ok(contributions) => {
+                let contributions_bytes = serde_json::to_vec_pretty(&contributions)?;
+                write_static_file(
+                    out_path,
+                    "api/contributions.json",
+                    &contributions_bytes,
+                    &mut files_manifest,
+                    &mut total_bytes,
+                    &mut file_count,
+                )
+                .await?;
+            }
+            Err(AppError::ContributionsNotFound) => {
+                remove_static_file(out_path, "api/contributions.json").await?;
+            }
+            Err(error) => return Err(error.into()),
+        }
 
         let burn_bytes = serde_json::to_vec_pretty(&burn_evs)?;
         write_static_file(

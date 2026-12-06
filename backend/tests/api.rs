@@ -16,9 +16,26 @@ use serde_json::{json, Value};
 use tower::ServiceExt;
 
 fn test_app() -> Router {
-    app(Arc::new(
-        MockZoneRepository::new().expect("GeoJSON should load"),
-    ))
+    app(Arc::new(MockZoneRepository::with_data(
+        vec![sample_zone()],
+        empty_model_metadata_response(),
+    )))
+}
+
+fn sample_zone() -> Zone {
+    serde_json::from_value(json!({
+        "id": "ZONA-TN-01",
+        "name": "Blok demo",
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[[114.0, -2.3], [114.01, -2.3], [114.01, -2.31], [114.0, -2.31], [114.0, -2.3]]]
+        },
+        "area_ha": 10.0,
+        "priority": "PRIORITY_3",
+        "severity": "Tidak Terbakar",
+        "observed_at": "2026-11-23"
+    }))
+    .expect("sample zone should be valid")
 }
 
 #[tokio::test]
@@ -83,7 +100,7 @@ async fn health_check_works() {
 }
 
 #[tokio::test]
-async fn zones_are_geojson_and_complete() {
+async fn zones_are_geojson_when_seed_data_is_optional() {
     let response = test_app()
         .oneshot(Request::get("/api/zones").body(Body::empty()).unwrap())
         .await
@@ -94,7 +111,7 @@ async fn zones_are_geojson_and_complete() {
         .unwrap();
     let json: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(json["type"], "FeatureCollection");
-    assert!(!json["features"].as_array().unwrap().is_empty());
+    assert!(json["features"].is_array());
 }
 
 #[tokio::test]
@@ -117,7 +134,7 @@ async fn model_metadata_is_served_from_backend_data() {
 }
 
 #[tokio::test]
-async fn contributions_are_served_from_backend_data() {
+async fn contributions_endpoint_returns_not_found_without_database_data() {
     let response = test_app()
         .oneshot(
             Request::get("/api/contributions")
@@ -126,13 +143,12 @@ async fn contributions_are_served_from_backend_data() {
         )
         .await
         .unwrap();
-    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
     let body = axum::body::to_bytes(response.into_body(), usize::MAX)
         .await
         .unwrap();
     let json: Value = serde_json::from_slice(&body).unwrap();
-    assert!(json["partners"].is_array());
-    assert!(!json["partners"].as_array().unwrap().is_empty());
+    assert_eq!(json["error"]["code"], "CONTRIBUTIONS_NOT_FOUND");
 }
 
 #[tokio::test]
@@ -424,6 +440,7 @@ async fn static_export_generation_works() {
     assert!(tmp_dir.join("api/model/runs.json").exists());
     assert!(tmp_dir.join("api/severity-contours.json").exists());
     assert!(tmp_dir.join("api/hotspots.json").exists());
+    assert!(!tmp_dir.join("api/contributions.json").exists());
     let _ = tokio::fs::remove_dir_all(&tmp_dir).await;
 }
 

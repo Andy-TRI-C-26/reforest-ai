@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -26,6 +26,9 @@ function LowPolyTree({ position, scale = 1, stressed = false }) {
 
 const SHRUBS = [[-2.9, -1.9], [2.7, -1.55], [2.2, 1.5], [-1.8, 1.75], [0.2, -1.95]]
 const ELEVATION_COLORS = [new THREE.Color('#185c66'), new THREE.Color('#58a871'), new THREE.Color('#e2b159')]
+const TERRAIN_WIDTH = 7.4
+const TERRAIN_DEPTH = 5.2
+const TERRAIN_VERTICAL_EXAGGERATION = 1.5
 
 // Pohon penyintas: posisi tetap, tidak bergantung tahun simulasi.
 const SURVIVORS = [[-2.8, 1.9], [-2.1, 2.1], [-0.8, 2.0], [0.4, 2.1], [1.6, 1.95], [2.6, 2.05], [2.9, 0.6], [-2.9, 0.4]]
@@ -45,13 +48,29 @@ function terrainColor(amount) {
     : ELEVATION_COLORS[1].clone().lerp(ELEVATION_COLORS[2], (value - 0.5) * 2)
 }
 
+function terrainElevationScale(heatmap, min, max) {
+  const bounds = heatmap?.bounds
+  if (!(max > min) || !Array.isArray(bounds) || bounds.length !== 4 || !bounds.every(Number.isFinite)) return 0
+
+  const [west, south, east, north] = bounds
+  if (east <= west || north <= south) return 0
+
+  const latitude = ((south + north) / 2) * (Math.PI / 180)
+  const widthMeters = (east - west) * 111_320 * Math.cos(latitude)
+  const depthMeters = (north - south) * 110_574
+  if (!(widthMeters > 0) || !(depthMeters > 0)) return 0
+
+  const worldUnitsPerMeter = Math.min(TERRAIN_WIDTH / widthMeters, TERRAIN_DEPTH / depthMeters)
+  return worldUnitsPerMeter * TERRAIN_VERTICAL_EXAGGERATION
+}
+
 function createTerrain(heatmap) {
   const values = heatmap?.values
   const width = Array.isArray(values?.[0]) ? values[0].length : 0
   const height = Array.isArray(values) ? values.length : 0
   const validGrid = width >= 2 && height >= 2
     && values.every((row) => Array.isArray(row) && row.length === width)
-  const geometry = new THREE.PlaneGeometry(7.4, 5.2, validGrid ? width - 1 : 24, validGrid ? height - 1 : 18)
+  const geometry = new THREE.PlaneGeometry(TERRAIN_WIDTH, TERRAIN_DEPTH, validGrid ? width - 1 : 24, validGrid ? height - 1 : 18)
   const positions = geometry.attributes.position
 
   if (!validGrid) {
@@ -66,7 +85,7 @@ function createTerrain(heatmap) {
 
   const min = Number(heatmap.min_elevation_m)
   const max = Number(heatmap.max_elevation_m)
-  const scale = max > min ? 1.1 / (max - min) : 0
+  const scale = terrainElevationScale(heatmap, min, max)
   const colors = new Float32Array(positions.count * 3)
   const valid = new Array(positions.count)
   for (let row = 0; row < height; row++) {
@@ -103,8 +122,8 @@ function heightAt(terrain, x, z) {
   }
   const rows = terrain.values.length
   const cols = terrain.values[0].length
-  const row = Math.max(0, Math.min(rows - 1, Math.round(((z + 2.6) / 5.2) * (rows - 1))))
-  const col = Math.max(0, Math.min(cols - 1, Math.round(((x + 3.7) / 7.4) * (cols - 1))))
+  const row = Math.max(0, Math.min(rows - 1, Math.round(((z + TERRAIN_DEPTH / 2) / TERRAIN_DEPTH) * (rows - 1))))
+  const col = Math.max(0, Math.min(cols - 1, Math.round(((x + TERRAIN_WIDTH / 2) / TERRAIN_WIDTH) * (cols - 1))))
   const value = terrain.values[row][col]
   return Number.isFinite(value) ? (value - terrain.min) * terrain.scale : 0
 }
@@ -167,7 +186,7 @@ export default function GambutScene({ zone, scenario, terrainHeatmap }) {
       ))}
 
       <mesh position={[0, -0.04, 0]} receiveShadow>
-        <boxGeometry args={[7.4, 0.08, 5.2]} />
+        <boxGeometry args={[TERRAIN_WIDTH, 0.08, TERRAIN_DEPTH]} />
         <meshStandardMaterial color="#263027" roughness={1} />
       </mesh>
 

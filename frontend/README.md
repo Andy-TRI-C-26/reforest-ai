@@ -27,6 +27,13 @@ Alamat backend lewat env `BACKEND_URL` (default di image: `http://backend:8080`)
 | `/forest-digital-twin` | Simulasi 3D |
 | `/api/*`, `/health` | diteruskan ke backend (pengganti `nginx.conf`) |
 
+## Bahasa
+
+Teks antarmuka tersedia dalam Bahasa Indonesia dan Inggris. Gunakan tombol bahasa di
+navigasi atas; pilihan disimpan di cookie `reforest-locale` selama satu tahun dan dipakai
+saat halaman dimuat. Tambahkan atau ubah terjemahan di `src/i18n/messages.js`. Teks
+konten dinamis dari backend tetap mengikuti bahasa data sumbernya.
+
 ## Struktur
 
 ```

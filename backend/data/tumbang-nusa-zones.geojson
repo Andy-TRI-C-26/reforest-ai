@@ -4,13 +4,2070 @@
     {
       "type": "Feature",
       "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-001",
+        "name": "Zona EVT-2026-9c2e2eb0-001-001",
+        "origin": "gee_import",
+        "area_ha": 47.29777187786847,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.068074777,
+              -2.331128162
+            ],
+            [
+              114.068074777,
+              -2.325
+            ],
+            [
+              114.072566354,
+              -2.325
+            ],
+            [
+              114.072566354,
+              -2.326636586
+            ],
+            [
+              114.075,
+              -2.326636586
+            ],
+            [
+              114.075,
+              -2.331128162
+            ],
+            [
+              114.068074777,
+              -2.331128162
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-002",
+        "name": "Zona EVT-2026-9c2e2eb0-001-002",
+        "origin": "gee_import",
+        "area_ha": 130.58588055894822,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.068074777,
+              -2.322145009
+            ],
+            [
+              114.063583201,
+              -2.322145009
+            ],
+            [
+              114.063583201,
+              -2.317653433
+            ],
+            [
+              114.068074777,
+              -2.317653433
+            ],
+            [
+              114.068074777,
+              -2.31
+            ],
+            [
+              114.075,
+              -2.31
+            ],
+            [
+              114.075,
+              -2.317653433
+            ],
+            [
+              114.072566354,
+              -2.317653433
+            ],
+            [
+              114.072566354,
+              -2.325
+            ],
+            [
+              114.068074777,
+              -2.325
+            ],
+            [
+              114.068074777,
+              -2.322145009
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-003",
+        "name": "Zona EVT-2026-9c2e2eb0-001-003",
+        "origin": "gee_import",
+        "area_ha": 24.770320103167,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.068074777,
+              -2.30867028
+            ],
+            [
+              114.072566354,
+              -2.30867028
+            ],
+            [
+              114.072566354,
+              -2.304178704
+            ],
+            [
+              114.075,
+              -2.304178704
+            ],
+            [
+              114.075,
+              -2.31
+            ],
+            [
+              114.068074777,
+              -2.31
+            ],
+            [
+              114.068074777,
+              -2.30867028
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-004",
+        "name": "Zona EVT-2026-9c2e2eb0-001-004",
+        "origin": "gee_import",
+        "area_ha": 26.042266696436702,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.081549507,
+              -2.344602892
+            ],
+            [
+              114.081549507,
+              -2.340111315
+            ],
+            [
+              114.07705793,
+              -2.340111315
+            ],
+            [
+              114.07705793,
+              -2.34
+            ],
+            [
+              114.086041083,
+              -2.34
+            ],
+            [
+              114.086041083,
+              -2.344602892
+            ],
+            [
+              114.081549507,
+              -2.344602892
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-005",
+        "name": "Zona EVT-2026-9c2e2eb0-001-005",
+        "origin": "gee_import",
+        "area_ha": 21.86985061634779,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.086041083,
+              -2.349094468
+            ],
+            [
+              114.086041083,
+              -2.344602892
+            ],
+            [
+              114.09,
+              -2.344602892
+            ],
+            [
+              114.09,
+              -2.349094468
+            ],
+            [
+              114.086041083,
+              -2.349094468
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-006",
+        "name": "Zona EVT-2026-9c2e2eb0-001-006",
+        "origin": "gee_import",
+        "area_ha": 95.07785121088475,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.07705793,
+              -2.335619739
+            ],
+            [
+              114.081549507,
+              -2.335619739
+            ],
+            [
+              114.081549507,
+              -2.331128162
+            ],
+            [
+              114.09,
+              -2.331128162
+            ],
+            [
+              114.09,
+              -2.335619739
+            ],
+            [
+              114.086041083,
+              -2.335619739
+            ],
+            [
+              114.086041083,
+              -2.34
+            ],
+            [
+              114.07705793,
+              -2.34
+            ],
+            [
+              114.07705793,
+              -2.335619739
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-007",
+        "name": "Zona EVT-2026-9c2e2eb0-001-007",
+        "origin": "gee_import",
+        "area_ha": 26.05070663074851,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.07705793,
+              -2.325
+            ],
+            [
+              114.09,
+              -2.325
+            ],
+            [
+              114.09,
+              -2.326636586
+            ],
+            [
+              114.07705793,
+              -2.326636586
+            ],
+            [
+              114.07705793,
+              -2.325
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-008",
+        "name": "Zona EVT-2026-9c2e2eb0-001-008",
+        "origin": "gee_import",
+        "area_ha": 258.13868799616324,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.075,
+              -2.31
+            ],
+            [
+              114.09,
+              -2.31
+            ],
+            [
+              114.09,
+              -2.325
+            ],
+            [
+              114.07705793,
+              -2.325
+            ],
+            [
+              114.07705793,
+              -2.317653433
+            ],
+            [
+              114.075,
+              -2.317653433
+            ],
+            [
+              114.075,
+              -2.31
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-009",
+        "name": "Zona EVT-2026-9c2e2eb0-001-009",
+        "origin": "gee_import",
+        "area_ha": 154.08118613161741,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.075,
+              -2.304178704
+            ],
+            [
+              114.081549507,
+              -2.304178704
+            ],
+            [
+              114.081549507,
+              -2.299687127
+            ],
+            [
+              114.09,
+              -2.299687127
+            ],
+            [
+              114.09,
+              -2.31
+            ],
+            [
+              114.075,
+              -2.31
+            ],
+            [
+              114.075,
+              -2.304178704
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-010",
+        "name": "Zona EVT-2026-9c2e2eb0-001-010",
+        "origin": "gee_import",
+        "area_ha": 68.05515185552984,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.099515812,
+              -2.362569197
+            ],
+            [
+              114.099515812,
+              -2.358077621
+            ],
+            [
+              114.095024236,
+              -2.358077621
+            ],
+            [
+              114.095024236,
+              -2.355
+            ],
+            [
+              114.105,
+              -2.355
+            ],
+            [
+              114.105,
+              -2.362569197
+            ],
+            [
+              114.099515812,
+              -2.362569197
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-011",
+        "name": "Zona EVT-2026-9c2e2eb0-001-011",
+        "origin": "gee_import",
+        "area_ha": 236.60549304287508,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.09,
+              -2.344602892
+            ],
+            [
+              114.09053266,
+              -2.344602892
+            ],
+            [
+              114.09053266,
+              -2.340111315
+            ],
+            [
+              114.095024236,
+              -2.340111315
+            ],
+            [
+              114.095024236,
+              -2.34
+            ],
+            [
+              114.105,
+              -2.34
+            ],
+            [
+              114.105,
+              -2.355
+            ],
+            [
+              114.095024236,
+              -2.355
+            ],
+            [
+              114.095024236,
+              -2.349094468
+            ],
+            [
+              114.09,
+              -2.349094468
+            ],
+            [
+              114.09,
+              -2.344602892
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-012",
+        "name": "Zona EVT-2026-9c2e2eb0-001-012",
+        "origin": "gee_import",
+        "area_ha": 226.64111468775775,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.09,
+              -2.331128162
+            ],
+            [
+              114.09053266,
+              -2.331128162
+            ],
+            [
+              114.09053266,
+              -2.326636586
+            ],
+            [
+              114.09,
+              -2.326636586
+            ],
+            [
+              114.09,
+              -2.325
+            ],
+            [
+              114.095024236,
+              -2.325
+            ],
+            [
+              114.095024236,
+              -2.326636586
+            ],
+            [
+              114.105,
+              -2.326636586
+            ],
+            [
+              114.105,
+              -2.34
+            ],
+            [
+              114.095024236,
+              -2.34
+            ],
+            [
+              114.095024236,
+              -2.335619739
+            ],
+            [
+              114.09,
+              -2.335619739
+            ],
+            [
+              114.09,
+              -2.331128162
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-013",
+        "name": "Zona EVT-2026-9c2e2eb0-001-013",
+        "origin": "gee_import",
+        "area_ha": 216.8915414614614,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.09,
+              -2.31
+            ],
+            [
+              114.105,
+              -2.31
+            ],
+            [
+              114.105,
+              -2.322145009
+            ],
+            [
+              114.104007389,
+              -2.322145009
+            ],
+            [
+              114.104007389,
+              -2.317653433
+            ],
+            [
+              114.099515812,
+              -2.317653433
+            ],
+            [
+              114.099515812,
+              -2.322145009
+            ],
+            [
+              114.095024236,
+              -2.322145009
+            ],
+            [
+              114.095024236,
+              -2.325
+            ],
+            [
+              114.09,
+              -2.325
+            ],
+            [
+              114.09,
+              -2.31
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-014",
+        "name": "Zona EVT-2026-9c2e2eb0-001-014",
+        "origin": "gee_import",
+        "area_ha": 135.15325073821248,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.09,
+              -2.299687127
+            ],
+            [
+              114.095024236,
+              -2.299687127
+            ],
+            [
+              114.095024236,
+              -2.304178704
+            ],
+            [
+              114.105,
+              -2.304178704
+            ],
+            [
+              114.105,
+              -2.31
+            ],
+            [
+              114.09,
+              -2.31
+            ],
+            [
+              114.09,
+              -2.299687127
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-015",
+        "name": "Zona EVT-2026-9c2e2eb0-001-015",
+        "origin": "gee_import",
+        "area_ha": 57.385067917515336,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.105,
+              -2.355
+            ],
+            [
+              114.108498965,
+              -2.355
+            ],
+            [
+              114.108498965,
+              -2.358077621
+            ],
+            [
+              114.112990542,
+              -2.358077621
+            ],
+            [
+              114.112990542,
+              -2.362569197
+            ],
+            [
+              114.105,
+              -2.362569197
+            ],
+            [
+              114.105,
+              -2.355
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-016",
+        "name": "Zona EVT-2026-9c2e2eb0-001-016",
+        "origin": "gee_import",
+        "area_ha": 23.43970825496316,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.117482118,
+              -2.362569197
+            ],
+            [
+              114.117482118,
+              -2.355
+            ],
+            [
+              114.12,
+              -2.355
+            ],
+            [
+              114.12,
+              -2.362569197
+            ],
+            [
+              114.117482118,
+              -2.362569197
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-017",
+        "name": "Zona EVT-2026-9c2e2eb0-001-017",
+        "origin": "gee_import",
+        "area_ha": 261.10585423176883,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.105,
+              -2.34
+            ],
+            [
+              114.12,
+              -2.34
+            ],
+            [
+              114.12,
+              -2.355
+            ],
+            [
+              114.117482118,
+              -2.355
+            ],
+            [
+              114.117482118,
+              -2.353586044
+            ],
+            [
+              114.108498965,
+              -2.353586044
+            ],
+            [
+              114.108498965,
+              -2.355
+            ],
+            [
+              114.105,
+              -2.355
+            ],
+            [
+              114.105,
+              -2.34
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-018",
+        "name": "Zona EVT-2026-9c2e2eb0-001-018",
+        "origin": "gee_import",
+        "area_ha": 255.77854941327274,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.105,
+              -2.326636586
+            ],
+            [
+              114.108498965,
+              -2.326636586
+            ],
+            [
+              114.108498965,
+              -2.325
+            ],
+            [
+              114.12,
+              -2.325
+            ],
+            [
+              114.12,
+              -2.331128162
+            ],
+            [
+              114.117482118,
+              -2.331128162
+            ],
+            [
+              114.117482118,
+              -2.335619739
+            ],
+            [
+              114.12,
+              -2.335619739
+            ],
+            [
+              114.12,
+              -2.34
+            ],
+            [
+              114.105,
+              -2.34
+            ],
+            [
+              114.105,
+              -2.326636586
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-019",
+        "name": "Zona EVT-2026-9c2e2eb0-001-019",
+        "origin": "gee_import",
+        "area_ha": 223.27894435007275,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.105,
+              -2.31
+            ],
+            [
+              114.112990542,
+              -2.31
+            ],
+            [
+              114.112990542,
+              -2.313161857
+            ],
+            [
+              114.117482118,
+              -2.313161857
+            ],
+            [
+              114.117482118,
+              -2.317653433
+            ],
+            [
+              114.12,
+              -2.317653433
+            ],
+            [
+              114.12,
+              -2.325
+            ],
+            [
+              114.108498965,
+              -2.325
+            ],
+            [
+              114.108498965,
+              -2.322145009
+            ],
+            [
+              114.105,
+              -2.322145009
+            ],
+            [
+              114.105,
+              -2.31
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-020",
+        "name": "Zona EVT-2026-9c2e2eb0-001-020",
+        "origin": "gee_import",
+        "area_ha": 32.397827501407264,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.105,
+              -2.304178704
+            ],
+            [
+              114.108498965,
+              -2.304178704
+            ],
+            [
+              114.108498965,
+              -2.30867028
+            ],
+            [
+              114.112990542,
+              -2.30867028
+            ],
+            [
+              114.112990542,
+              -2.31
+            ],
+            [
+              114.105,
+              -2.31
+            ],
+            [
+              114.105,
+              -2.304178704
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-001-021",
+        "name": "Zona EVT-2026-9c2e2eb0-001-021",
+        "origin": "gee_import",
+        "area_ha": 36.41175800425783,
+        "event_id": "EVT-2026-9c2e2eb0-001",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.12,
+              -2.34
+            ],
+            [
+              114.121973695,
+              -2.34
+            ],
+            [
+              114.121973695,
+              -2.355
+            ],
+            [
+              114.12,
+              -2.355
+            ],
+            [
+              114.12,
+              -2.34
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-002-001",
+        "name": "Zona EVT-2026-9c2e2eb0-002-001",
+        "origin": "gee_import",
+        "area_ha": 80.90433021135927,
+        "event_id": "EVT-2026-9c2e2eb0-002",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.816546498,
+              -2.277229245
+            ],
+            [
+              113.816546498,
+              -2.272737669
+            ],
+            [
+              113.812054922,
+              -2.272737669
+            ],
+            [
+              113.812054922,
+              -2.265
+            ],
+            [
+              113.816546498,
+              -2.265
+            ],
+            [
+              113.816546498,
+              -2.268246092
+            ],
+            [
+              113.82,
+              -2.268246092
+            ],
+            [
+              113.82,
+              -2.277229245
+            ],
+            [
+              113.816546498,
+              -2.277229245
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-002-002",
+        "name": "Zona EVT-2026-9c2e2eb0-002-002",
+        "origin": "gee_import",
+        "area_ha": 177.57724165715427,
+        "event_id": "EVT-2026-9c2e2eb0-002",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.812054922,
+              -2.263754516
+            ],
+            [
+              113.807563345,
+              -2.263754516
+            ],
+            [
+              113.807563345,
+              -2.250279787
+            ],
+            [
+              113.812054922,
+              -2.250279787
+            ],
+            [
+              113.812054922,
+              -2.25
+            ],
+            [
+              113.82,
+              -2.25
+            ],
+            [
+              113.82,
+              -2.254771363
+            ],
+            [
+              113.816546498,
+              -2.254771363
+            ],
+            [
+              113.816546498,
+              -2.265
+            ],
+            [
+              113.812054922,
+              -2.265
+            ],
+            [
+              113.812054922,
+              -2.263754516
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-002-003",
+        "name": "Zona EVT-2026-9c2e2eb0-002-003",
+        "origin": "gee_import",
+        "area_ha": 41.15899890893698,
+        "event_id": "EVT-2026-9c2e2eb0-002",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.812054922,
+              -2.24578821
+            ],
+            [
+              113.82,
+              -2.24578821
+            ],
+            [
+              113.82,
+              -2.25
+            ],
+            [
+              113.812054922,
+              -2.25
+            ],
+            [
+              113.812054922,
+              -2.24578821
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-003-001",
+        "name": "Zona EVT-2026-9c2e2eb0-003-001",
+        "origin": "gee_import",
+        "area_ha": 23.41744034782052,
+        "event_id": "EVT-2026-9c2e2eb0-003",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.041125319,
+              -2.299687127
+            ],
+            [
+              114.041125319,
+              -2.295195551
+            ],
+            [
+              114.036633743,
+              -2.295195551
+            ],
+            [
+              114.036633743,
+              -2.295
+            ],
+            [
+              114.045,
+              -2.295
+            ],
+            [
+              114.045,
+              -2.299687127
+            ],
+            [
+              114.041125319,
+              -2.299687127
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-003-002",
+        "name": "Zona EVT-2026-9c2e2eb0-003-002",
+        "origin": "gee_import",
+        "area_ha": 50.6882790743947,
+        "event_id": "EVT-2026-9c2e2eb0-003",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.03,
+              -2.28
+            ],
+            [
+              114.036633743,
+              -2.28
+            ],
+            [
+              114.036633743,
+              -2.286212398
+            ],
+            [
+              114.03,
+              -2.286212398
+            ],
+            [
+              114.03,
+              -2.28
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-003-003",
+        "name": "Zona EVT-2026-9c2e2eb0-003-003",
+        "origin": "gee_import",
+        "area_ha": 90.4251101601541,
+        "event_id": "EVT-2026-9c2e2eb0-003",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.036633743,
+              -2.286212398
+            ],
+            [
+              114.045,
+              -2.286212398
+            ],
+            [
+              114.045,
+              -2.295
+            ],
+            [
+              114.036633743,
+              -2.295
+            ],
+            [
+              114.036633743,
+              -2.286212398
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-003-004",
+        "name": "Zona EVT-2026-9c2e2eb0-003-004",
+        "origin": "gee_import",
+        "area_ha": 22.607246882000567,
+        "event_id": "EVT-2026-9c2e2eb0-003",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.03,
+              -2.277229245
+            ],
+            [
+              114.036633743,
+              -2.277229245
+            ],
+            [
+              114.036633743,
+              -2.28
+            ],
+            [
+              114.03,
+              -2.28
+            ],
+            [
+              114.03,
+              -2.277229245
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-003-005",
+        "name": "Zona EVT-2026-9c2e2eb0-003-005",
+        "origin": "gee_import",
+        "area_ha": 30.40058856177181,
+        "event_id": "EVT-2026-9c2e2eb0-003",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.045,
+              -2.286212398
+            ],
+            [
+              114.045616895,
+              -2.286212398
+            ],
+            [
+              114.045616895,
+              -2.290703975
+            ],
+            [
+              114.050108472,
+              -2.290703975
+            ],
+            [
+              114.050108472,
+              -2.295
+            ],
+            [
+              114.045,
+              -2.295
+            ],
+            [
+              114.045,
+              -2.286212398
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-004-001",
+        "name": "Zona EVT-2026-9c2e2eb0-004-001",
+        "origin": "gee_import",
+        "area_ha": 39.037469798067214,
+        "event_id": "EVT-2026-9c2e2eb0-004",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.861462262,
+              -2.151465105
+            ],
+            [
+              113.861462262,
+              -2.146973529
+            ],
+            [
+              113.856970686,
+              -2.146973529
+            ],
+            [
+              113.856970686,
+              -2.145
+            ],
+            [
+              113.865,
+              -2.145
+            ],
+            [
+              113.865,
+              -2.151465105
+            ],
+            [
+              113.861462262,
+              -2.151465105
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-004-002",
+        "name": "Zona EVT-2026-9c2e2eb0-004-002",
+        "origin": "gee_import",
+        "area_ha": 44.41565541898012,
+        "event_id": "EVT-2026-9c2e2eb0-004",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.856970686,
+              -2.142481953
+            ],
+            [
+              113.861462262,
+              -2.142481953
+            ],
+            [
+              113.861462262,
+              -2.137990376
+            ],
+            [
+              113.865,
+              -2.137990376
+            ],
+            [
+              113.865,
+              -2.145
+            ],
+            [
+              113.856970686,
+              -2.145
+            ],
+            [
+              113.856970686,
+              -2.142481953
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-004-003",
+        "name": "Zona EVT-2026-9c2e2eb0-004-003",
+        "origin": "gee_import",
+        "area_ha": 115.27472197228074,
+        "event_id": "EVT-2026-9c2e2eb0-004",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.865,
+              -2.145
+            ],
+            [
+              113.870445415,
+              -2.145
+            ],
+            [
+              113.870445415,
+              -2.151465105
+            ],
+            [
+              113.874936991,
+              -2.151465105
+            ],
+            [
+              113.874936991,
+              -2.16
+            ],
+            [
+              113.870445415,
+              -2.16
+            ],
+            [
+              113.870445415,
+              -2.155956682
+            ],
+            [
+              113.865953839,
+              -2.155956682
+            ],
+            [
+              113.865953839,
+              -2.151465105
+            ],
+            [
+              113.865,
+              -2.151465105
+            ],
+            [
+              113.865,
+              -2.145
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-004-004",
+        "name": "Zona EVT-2026-9c2e2eb0-004-004",
+        "origin": "gee_import",
+        "area_ha": 22.13639778149873,
+        "event_id": "EVT-2026-9c2e2eb0-004",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.865,
+              -2.137990376
+            ],
+            [
+              113.865953839,
+              -2.137990376
+            ],
+            [
+              113.865953839,
+              -2.142481953
+            ],
+            [
+              113.870445415,
+              -2.142481953
+            ],
+            [
+              113.870445415,
+              -2.145
+            ],
+            [
+              113.865,
+              -2.145
+            ],
+            [
+              113.865,
+              -2.137990376
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-005-001",
+        "name": "Zona EVT-2026-9c2e2eb0-005-001",
+        "origin": "gee_import",
+        "area_ha": 74.44021017986984,
+        "event_id": "EVT-2026-9c2e2eb0-005",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              113.830021227,
+              -2.281720822
+            ],
+            [
+              113.830021227,
+              -2.286212398
+            ],
+            [
+              113.834512804,
+              -2.286212398
+            ],
+            [
+              113.834512804,
+              -2.290703975
+            ],
+            [
+              113.825529651,
+              -2.290703975
+            ],
+            [
+              113.825529651,
+              -2.281720822
+            ],
+            [
+              113.830021227,
+              -2.281720822
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EVT-2026-9c2e2eb0-006-001",
+        "name": "Zona EVT-2026-9c2e2eb0-006-001",
+        "origin": "gee_import",
+        "area_ha": 51.25687900629342,
+        "event_id": "EVT-2026-9c2e2eb0-006",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
+        "pixel_count": 0,
+        "model_run_id": 37,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
+        "area_by_class_ha": {},
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.297145175,
+              -2.708420582
+            ],
+            [
+              114.297145175,
+              -2.703929005
+            ],
+            [
+              114.292653599,
+              -2.703929005
+            ],
+            [
+              114.292653599,
+              -2.7
+            ],
+            [
+              114.3,
+              -2.7
+            ],
+            [
+              114.3,
+              -2.708420582
+            ],
+            [
+              114.297145175,
+              -2.708420582
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "id": "ZONA-TN-01",
         "dnbr": 0.0036,
         "name": "Block Gambut Utara",
         "ndvi": 0.756037,
-        "area_ha": 184.6,
+        "area_ha": 361.59183225297295,
         "nbr_pre": 0.553019,
         "nbr_post": 0.549419,
+        "priority": "PRIORITY_3",
         "severity": "Tidak Terbakar",
         "class_share": [
           0.7333,
@@ -19,10 +2076,14 @@
           0.0,
           0.0
         ],
-        "pixel_count": 1365,
-        "model_run_id": 20,
+        "pixel_count": 0,
+        "model_run_id": 37,
         "peat_depth_m": 4.2,
+        "feature_means": {},
+        "severity_class": 0,
+        "severity_label": "Tidak Terbakar",
         "water_table_cm": -86,
+        "area_by_class_ha": {},
         "canal_distance_m": 500.0,
         "model_confidence": null,
         "prediction_source": "dnbr_threshold_fallback",
@@ -63,9 +2124,10 @@
         "dnbr": 0.580064,
         "name": "Seksi Kanal Timur",
         "ndvi": -0.074741,
-        "area_ha": 132.8,
+        "area_ha": 367.73718417126497,
         "nbr_pre": 0.723499,
         "nbr_post": 0.143436,
+        "priority": "PRIORITY_1",
         "severity": "Keparahan Sedang-Tinggi",
         "class_share": [
           0.0,
@@ -74,13 +2136,17 @@
           0.642,
           0.2346
         ],
-        "pixel_count": 81,
-        "model_run_id": 20,
+        "pixel_count": 0,
+        "model_run_id": 37,
         "peat_depth_m": 3.6,
+        "feature_means": {},
+        "severity_class": 3,
+        "severity_label": "Keparahan Sedang-Tinggi",
         "water_table_cm": -72,
+        "area_by_class_ha": {},
         "canal_distance_m": 500.0,
-        "model_confidence": 0.6433,
-        "prediction_source": "random_forest",
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
         "predicted_severity": "Keparahan Sedang-Tinggi"
       },
       "geometry": {
@@ -118,9 +2184,10 @@
         "dnbr": -0.079741,
         "name": "Hutan Gambut Tengah",
         "ndvi": 0.715276,
-        "area_ha": 246.3,
+        "area_ha": 338.2236551065758,
         "nbr_pre": 0.464055,
         "nbr_post": 0.543796,
+        "priority": "PRIORITY_3",
         "severity": "Tidak Terbakar",
         "class_share": [
           0.9083,
@@ -129,10 +2196,14 @@
           0.0,
           0.0
         ],
-        "pixel_count": 1058,
-        "model_run_id": 20,
+        "pixel_count": 0,
+        "model_run_id": 37,
         "peat_depth_m": 5.1,
+        "feature_means": {},
+        "severity_class": 0,
+        "severity_label": "Tidak Terbakar",
         "water_table_cm": -48,
+        "area_by_class_ha": {},
         "canal_distance_m": 500.0,
         "model_confidence": null,
         "prediction_source": "dnbr_threshold_fallback",
@@ -173,10 +2244,11 @@
         "dnbr": 0.297085,
         "name": "Koridor Riparian Barat",
         "ndvi": 0.167966,
-        "area_ha": 98.4,
+        "area_ha": 218.3056121974744,
         "nbr_pre": 0.55273,
         "nbr_post": 0.255646,
-        "severity": "Keparahan Rendah",
+        "priority": "PRIORITY_2",
+        "severity": "Keparahan Sedang-Rendah",
         "class_share": [
           0.1795,
           0.3183,
@@ -184,14 +2256,18 @@
           0.2003,
           0.064
         ],
-        "pixel_count": 2017,
-        "model_run_id": 20,
+        "pixel_count": 0,
+        "model_run_id": 37,
         "peat_depth_m": 2.8,
+        "feature_means": {},
+        "severity_class": 2,
+        "severity_label": "Keparahan Sedang-Rendah",
         "water_table_cm": -31,
+        "area_by_class_ha": {},
         "canal_distance_m": 500.0,
-        "model_confidence": 0.3181,
-        "prediction_source": "random_forest",
-        "predicted_severity": "Keparahan Rendah"
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
+        "predicted_severity": "Keparahan Sedang-Rendah"
       },
       "geometry": {
         "type": "Polygon",
@@ -228,9 +2304,10 @@
         "dnbr": 0.716916,
         "name": "Plot Restorasi Selatan",
         "ndvi": -0.000727,
-        "area_ha": 156.2,
+        "area_ha": 366.5031729469173,
         "nbr_pre": 0.723785,
         "nbr_post": 0.00687,
+        "priority": "PRIORITY_1",
         "severity": "Keparahan Tinggi",
         "class_share": [
           0.0,
@@ -239,13 +2316,17 @@
           0.2848,
           0.6836
         ],
-        "pixel_count": 1808,
-        "model_run_id": 20,
+        "pixel_count": 0,
+        "model_run_id": 37,
         "peat_depth_m": 3.9,
+        "feature_means": {},
+        "severity_class": 4,
+        "severity_label": "Keparahan Tinggi",
         "water_table_cm": -54,
+        "area_by_class_ha": {},
         "canal_distance_m": 500.0,
-        "model_confidence": 0.6835,
-        "prediction_source": "random_forest",
+        "model_confidence": null,
+        "prediction_source": "dnbr_threshold_fallback",
         "predicted_severity": "Keparahan Tinggi"
       },
       "geometry": {

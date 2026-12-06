@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { LoaderCircle, TriangleAlert } from 'lucide-react'
 import { apiGet } from '@/lib/api'
 import { normalizeZones } from '@/lib/zones'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const ZonesContext = createContext(null)
 
@@ -67,6 +68,7 @@ export function ZonesProvider({ children }) {
 export function ZonesGate({ children }) {
   const pathname = usePathname()
   const { status, error, retry } = useZones()
+  const { t } = useI18n()
 
   if (pathname?.startsWith('/admin')) {
     return children
@@ -76,7 +78,7 @@ export function ZonesGate({ children }) {
     return (
       <div className="flex flex-1 items-center justify-center gap-2 p-10 text-sm text-muted" role="status">
         <LoaderCircle className="size-4 animate-spin" />
-        Memuat data geospasial…
+        {t('common.loadingZones')}
       </div>
     )
   }
@@ -86,14 +88,14 @@ export function ZonesGate({ children }) {
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="max-w-md rounded-lg border border-danger bg-danger-soft p-5 text-danger-ink">
           <p className="flex items-center gap-2 font-semibold">
-            <TriangleAlert className="size-4" /> Gagal memuat data zona
+            <TriangleAlert className="size-4" /> {t('common.loadZonesError')}
           </p>
           <p className="mt-1 text-sm">{error}</p>
           <button
             onClick={retry}
             className="mt-3 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary/90"
           >
-            Coba lagi
+            {t('common.retry')}
           </button>
         </div>
       </div>

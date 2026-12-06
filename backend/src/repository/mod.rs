@@ -5,6 +5,7 @@ use async_trait::async_trait;
 use chrono::NaiveDate;
 use geojson::Geometry;
 use serde_json::{json, Map, Value};
+use std::{fs, io::ErrorKind, path::PathBuf};
 
 use crate::{
     error::AppError,
@@ -57,6 +58,24 @@ pub trait ZoneRepository: Send + Sync {
 
 pub use mock::MockZoneRepository;
 pub use postgres::PostgresZoneRepository;
+
+pub(crate) fn load_optional_json_file<T>(filename: &str) -> Result<Option<T>, String>
+where
+    T: serde::de::DeserializeOwned,
+{
+    let data_dir = std::env::var_os("BACKEND_DATA_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data"));
+    let path = data_dir.join(filename);
+    let contents = match fs::read_to_string(&path) {
+        Ok(contents) => contents,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(format!("failed to read {}: {error}", path.display())),
+    };
+    serde_json::from_str(&contents)
+        .map(Some)
+        .map_err(|error| format!("invalid JSON in {}: {error}", path.display()))
+}
 
 pub(crate) fn parse_zone_parts(
     id: String,

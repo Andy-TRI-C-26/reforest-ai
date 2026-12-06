@@ -5,17 +5,19 @@ import { CircleMarker, GeoJSON, ImageOverlay, MapContainer, Polygon, TileLayer, 
 import 'leaflet/dist/leaflet.css'
 
 const FALLBACK_CENTER = [-2.3456, 114.089]
+const isProjectRegionPoint = ([lat, lng]) =>
+  lat >= -15 && lat <= 10 && lng >= 90 && lng <= 145
 
 const PRIORITY_COLORS = { PRIORITY_1: '#EF4444', PRIORITY_2: '#F59E0B', PRIORITY_3: '#10B981' }
 const CONTOUR_COLORS = { 1: '#55b5a1', 2: '#eab308', 3: '#f97316', 4: '#ef4444' }
 const NDVI_CLASSES = [
-  { min: 0.6, color: '#22c55e', label: 'Tinggi', range: '> 0.60' },
-  { min: 0.45, color: '#84cc16', label: 'Sedang', range: '0.45 – 0.60' },
-  { min: 0.3, color: '#F59E0B', label: 'Rendah', range: '0.30 – 0.45' },
-  { min: -Infinity, color: '#EF4444', label: 'Sangat rendah', range: '< 0.30' },
+  { min: 0.6, color: '#22c55e', labelKey: 'map.highLabel', range: '> 0.60' },
+  { min: 0.45, color: '#84cc16', labelKey: 'map.medium', range: '0.45 – 0.60' },
+  { min: 0.3, color: '#F59E0B', labelKey: 'map.low', range: '0.30 – 0.45' },
+  { min: -Infinity, color: '#EF4444', labelKey: 'map.veryLow', range: '< 0.30' },
 ]
 const ndviClass = (ndvi) => {
-  if (ndvi == null) return { color: '#94A3B8', label: 'N/A', range: '—' }
+  if (ndvi == null) return { color: '#94A3B8', labelKey: 'map.na', range: '—' }
   return NDVI_CLASSES.find((c) => ndvi > c.min) ?? NDVI_CLASSES.at(-1)
 }
 
@@ -26,23 +28,24 @@ export function fillFor(zone, layer) {
 }
 
 // Legenda mengikuti layer yang sedang tampil di peta.
-export function legendFor(layer, severityClasses, priorityLabels, elevationHeatmap) {
+export function legendFor(layer, severityClasses, priorityLabels, elevationHeatmap, t) {
+  const translate = (key, fallback) => t?.(key) ?? fallback
   if (layer === 'elevation') {
     const min = elevationHeatmap?.min_elevation_m
     const max = elevationHeatmap?.max_elevation_m
     const range = (value) => Number.isFinite(value) ? `${value.toFixed(1)} m` : ''
     return {
-      title: 'Elevasi per piksel',
+      title: translate('map.elevationLegend', 'Elevasi per piksel'),
       rows: [
-        { color: '#185c66', label: 'Rendah', range: range(min) },
-        { color: '#58a871', label: 'Sedang', range: range(Number.isFinite(min) && Number.isFinite(max) ? (min + max) / 2 : null) },
-        { color: '#e2b159', label: 'Tinggi', range: range(max) },
+        { color: '#185c66', label: translate('map.low', 'Rendah'), range: range(min) },
+        { color: '#58a871', label: translate('map.medium', 'Sedang'), range: range(Number.isFinite(min) && Number.isFinite(max) ? (min + max) / 2 : null) },
+        { color: '#e2b159', label: translate('map.highLabel', 'Tinggi'), range: range(max) },
       ],
     }
   }
-  if (layer === 'ndvi') return { title: 'Legenda NDVI', rows: NDVI_CLASSES.map((c) => ({ color: c.color, label: c.label, range: c.range })) }
-  if (layer === 'priority') return { title: 'Legenda prioritas restorasi', rows: priorityLabels.map((p) => ({ color: PRIORITY_COLORS[p.code], label: p.label, range: '' })) }
-  return { title: 'Legenda keparahan', rows: severityClasses.map((c) => ({ color: c.color, label: c.short, range: c.range })) }
+  if (layer === 'ndvi') return { title: translate('map.ndviLegend', 'Legenda NDVI'), rows: NDVI_CLASSES.map((c) => ({ color: c.color, label: translate(c.labelKey, c.labelKey), range: c.range })) }
+  if (layer === 'priority') return { title: translate('map.priorityLegend', 'Legenda prioritas restorasi'), rows: priorityLabels.map((p) => ({ color: PRIORITY_COLORS[p.code], label: p.label, range: '' })) }
+  return { title: translate('map.severityLegend', 'Legenda keparahan'), rows: severityClasses.map((c) => ({ color: c.color, label: c.short, range: c.range })) }
 }
 
 function elevationColor(value, min, max) {
@@ -62,7 +65,21 @@ function FocusZone({ zone, tick }) {
   return null
 }
 
-function Readout() {
+function FitZones({ points }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!points.length) return
+    const wide = window.innerWidth >= 1024
+    map.fitBounds(points, {
+      paddingTopLeft: [wide ? 320 : 24, wide ? 100 : 24],
+      paddingBottomRight: [24, 24],
+      maxZoom: 14,
+    })
+  }, [map, points])
+  return null
+}
+
+function Readout({ t }) {
   const map = useMap()
   const [pos, setPos] = useState(null)
   const [zoom, setZoom] = useState(map.getZoom())
@@ -72,23 +89,50 @@ function Readout() {
     zoomend: () => setZoom(map.getZoom()),
   })
   const c = pos ?? map.getCenter()
-  const lat = `${Math.abs(c.lat).toFixed(4)}° ${c.lat < 0 ? 'LS' : 'LU'}`
-  const lng = `${Math.abs(c.lng).toFixed(4)}° ${c.lng < 0 ? 'BB' : 'BT'}`
+  const lat = `${Math.abs(c.lat).toFixed(4)}° ${c.lat < 0 ? t?.('map.south') : t?.('map.north')}`
+  const lng = `${Math.abs(c.lng).toFixed(4)}° ${c.lng < 0 ? t?.('map.west') : t?.('map.east')}`
   return (
     <div className="pointer-events-none absolute bottom-3 right-14 z-[1000] hidden items-center gap-2 rounded-full border border-panel-line bg-panel/95 px-3 py-1 font-mono text-[11px] text-panel-muted sm:flex">
       <span>{lat}, {lng}</span>
       <span aria-hidden>|</span>
-      <span>Zoom {zoom}</span>
+      <span>{t?.('map.zoom') ?? 'Zoom'} {zoom}</span>
     </div>
   )
 }
 
 export default function ZoneMap({
   zones, selected, onSelect, layer, tileOpacity, focusTick, contours, hotspots, burnedArea,
-  elevationHeatmap,
+  elevationHeatmap, t,
 }) {
   const [tileFallback, setTileFallback] = useState(false)
   const selectedZone = zones.find((z) => z.id === selected)
+  const zonePoints = useMemo(
+    () => zones
+      .flatMap((zone) => zone.points ?? zone.coords ?? [])
+      .filter((point) => (
+        Array.isArray(point)
+        && point.length >= 2
+        && point.every(Number.isFinite)
+        && isProjectRegionPoint(point)
+      )),
+    [zones],
+  )
+  const initialCenter = useMemo(() => {
+    if (!zonePoints.length) return FALLBACK_CENTER
+    const bounds = zonePoints.reduce(
+      ([south, west, north, east], [lat, lng]) => [
+        Math.min(south, lat),
+        Math.min(west, lng),
+        Math.max(north, lat),
+        Math.max(east, lng),
+      ],
+      [Infinity, Infinity, -Infinity, -Infinity],
+    )
+    return [
+      (bounds[0] + bounds[2]) / 2,
+      (bounds[1] + bounds[3]) / 2,
+    ]
+  }, [zonePoints])
   const elevationOverlay = useMemo(() => {
     const values = elevationHeatmap?.values
     const bounds = elevationHeatmap?.bounds
@@ -123,19 +167,9 @@ export default function ZoneMap({
     }
   }, [elevationHeatmap, layer])
 
-  // Bingkai awal = seluruh zona, dengan ruang untuk panel layer (kiri) dan KPI (atas) di layar lebar.
-  const [initialView] = useState(() => {
-    const points = zones.flatMap((z) => z.points ?? z.coords)
-    if (!points.length) return { center: FALLBACK_CENTER, zoom: 12 }
-    const wide = window.innerWidth >= 1024
-    return {
-      bounds: points,
-      boundsOptions: { paddingTopLeft: [wide ? 320 : 24, wide ? 100 : 24], paddingBottomRight: [24, 24], maxZoom: 14 },
-    }
-  })
-
   return (
-    <MapContainer {...initialView} minZoom={10} zoomControl={false} className="h-full w-full bg-map!">
+    <MapContainer center={initialCenter} zoom={12} minZoom={10} zoomControl={false} className="h-full w-full bg-map!">
+      <FitZones points={zonePoints} />
       {tileFallback ? (
         <TileLayer
           attribution="Tiles &copy; Esri"
@@ -161,6 +195,18 @@ export default function ZoneMap({
       {zones.map((zone) => {
         const isSelected = zone.id === selected
         const color = fillFor(zone, layer)
+        const severityKey = {
+          'Tidak Terbakar': 'map.unburned',
+          'Keparahan Rendah': 'map.severityLow',
+          'Keparahan Sedang-Rendah': 'map.severityModerateLow',
+          'Keparahan Sedang-Tinggi': 'map.severityModerateHigh',
+          'Keparahan Tinggi': 'map.severityHigh',
+        }[zone.severity]
+        const priorityKey = {
+          PRIORITY_1: 'map.priority1',
+          PRIORITY_2: 'map.priority2',
+          PRIORITY_3: 'map.priority3',
+        }[zone.priorityCode]
         return (
           <Polygon
             key={zone.id}
@@ -176,7 +222,8 @@ export default function ZoneMap({
             <Tooltip direction="top" offset={[0, -8]} opacity={1}>
               <b className="font-mono">{zone.id}</b>
               <br />
-              dNBR {zone.dnbr != null ? zone.dnbr.toFixed(2) : '—'} · {zone.severity}<br />{zone.priorityLabel}
+              dNBR {zone.dnbr != null ? zone.dnbr.toFixed(2) : '—'} · {severityKey ? t?.(severityKey) : zone.severity}<br />
+              {priorityKey ? t?.(priorityKey) : zone.priorityLabel}
             </Tooltip>
           </Polygon>
         )
@@ -211,14 +258,14 @@ export default function ZoneMap({
             pathOptions={{ color: '#f97316', fillColor: '#ef4444', fillOpacity: 0.85, weight: 1 }}
           >
             <Tooltip>
-              Hotspot · {props.acq_date ?? 'tanggal tidak diketahui'}
+              {t?.('map.hotspot') ?? 'Hotspot'} · {props.acq_date ?? (t?.('map.unknownDate') ?? 'tanggal tidak diketahui')}
               <br />FRP {props.frp ?? '—'} MW · confidence {props.confidence ?? '—'}
             </Tooltip>
           </CircleMarker>
         )
       })}
       <FocusZone zone={selectedZone} tick={focusTick} />
-      <Readout />
+      <Readout t={t} />
     </MapContainer>
   )
 }

@@ -1,69 +1,83 @@
 use async_trait::async_trait;
 use chrono::{Datelike, NaiveDate};
 use geojson::GeoJson;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use crate::{
     error::AppError,
     models::{
         BurnEventDetail, BurnEventSummary, ImportBatchStatus, ImportParams, Zone, ZoneFilter,
     },
-    repository::{parse_zone_parts, ZoneRepository},
+    repository::{load_optional_json_file, parse_zone_parts, ZoneRepository},
 };
 
-const ZONES_GEOJSON: &str = include_str!("../../data/tumbang-nusa-zones.geojson");
-const MODEL_METADATA_JSON: &str = include_str!("../../data/model_metadata.json");
-const CONTRIBUTIONS_JSON: &str = include_str!("../../data/contributions.json");
-const BURN_EVENTS_JSON: &str = include_str!("../../data/burn_events.json");
+fn mock_model_metadata() -> Value {
+    json!({
+        "model": "Random Forest",
+        "status": "not_available",
+        "label_source": null,
+        "accuracy_percent": null,
+        "macro_f1_percent": null,
+        "validation": null,
+        "training_target": null,
+        "metric_note": null,
+        "confidence_score": null,
+        "class_labels": [
+            "Tidak Terbakar",
+            "Keparahan Rendah",
+            "Keparahan Sedang-Rendah",
+            "Keparahan Sedang-Tinggi",
+            "Keparahan Tinggi"
+        ],
+        "confusion_matrix": null,
+        "feature_importance": [],
+        "feature_names": [],
+        "feature_groups": [],
+        "data_sources": null,
+        "warnings": ["Metadata model belum tersedia dalam mode demo."]
+    })
+}
 
 #[derive(Clone)]
 pub struct MockZoneRepository {
     zones: Vec<Zone>,
     metadata: Value,
-    contributions: Value,
     burn_events: Vec<BurnEventDetail>,
 }
 
 impl MockZoneRepository {
     pub fn new() -> Result<Self, String> {
-        let geojson: GeoJson = ZONES_GEOJSON
-            .parse()
-            .map_err(|error| format!("GeoJSON zona tidak valid: {error}"))?;
-        let GeoJson::FeatureCollection(collection) = geojson else {
-            return Err("Data zona harus berupa GeoJSON FeatureCollection".into());
-        };
         let observed_at = NaiveDate::from_ymd_opt(2026, 11, 23)
             .ok_or_else(|| "Tanggal observasi default tidak valid".to_owned())?;
 
-        let zones = collection
-            .features
-            .into_iter()
-            .map(|feature| parse_zone(feature, observed_at))
-            .collect::<Result<Vec<_>, String>>()?;
-
-        if zones.is_empty() {
-            return Err("GeoJSON zona tidak berisi feature".into());
-        }
-        let metadata: Value = serde_json::from_str(MODEL_METADATA_JSON)
-            .map_err(|error| format!("Metadata model tidak valid: {error}"))?;
-        let contributions: Value = serde_json::from_str(CONTRIBUTIONS_JSON)
-            .map_err(|error| format!("Data kontribusi tidak valid: {error}"))?;
-        let burn_events: Vec<BurnEventDetail> = serde_json::from_str(BURN_EVENTS_JSON)
-            .map_err(|error| format!("Data burn_events tidak valid: {error}"))?;
+        let zones = match load_optional_json_file::<GeoJson>("tumbang-nusa-zones.geojson")? {
+            Some(GeoJson::FeatureCollection(collection)) => collection
+                .features
+                .into_iter()
+                .map(|feature| parse_zone(feature, observed_at))
+                .collect::<Result<Vec<_>, String>>()?,
+            Some(_) => return Err("Data zona harus berupa GeoJSON FeatureCollection".into()),
+            None => {
+                tracing::warn!(
+                    "backend/data/tumbang-nusa-zones.geojson is missing; mock zones are empty"
+                );
+                Vec::new()
+            }
+        };
+        let metadata = mock_model_metadata();
+        let burn_events = load_optional_json_file::<Vec<BurnEventDetail>>("burn_events.json")?
+            .unwrap_or_default();
         Ok(Self {
             zones,
             metadata,
-            contributions,
             burn_events,
         })
     }
 
     pub fn with_data(zones: Vec<Zone>, metadata: Value) -> Self {
-        let contributions = serde_json::from_str(CONTRIBUTIONS_JSON).unwrap_or_default();
         Self {
             zones,
             metadata,
-            contributions,
             burn_events: vec![],
         }
     }
@@ -167,7 +181,7 @@ impl ZoneRepository for MockZoneRepository {
     }
 
     async fn get_contributions(&self) -> Result<Value, AppError> {
-        Ok(self.contributions.clone())
+        Err(AppError::ContributionsNotFound)
     }
 
     async fn list_burn_events(&self) -> Result<Vec<BurnEventSummary>, AppError> {
@@ -229,9 +243,8 @@ mod tests {
     use crate::models::{RestorationPriority, Severity};
 
     #[test]
-    fn loads_zones_from_geojson_with_valid_coordinates() {
-        let repository = MockZoneRepository::new().expect("GeoJSON should load");
-        assert!(!repository.zones.is_empty());
+    fn loads_optional_zones_from_geojson_with_valid_coordinates() {
+        let repository = MockZoneRepository::new().expect("mock repository should initialize");
         assert!(repository.zones.iter().all(|zone| {
             let geojson::Value::Polygon(rings) = &zone.geometry.value else {
                 return false;
@@ -241,6 +254,16 @@ mod tests {
                 .flatten()
                 .all(|coordinate| coordinate[0] > 100.0 && coordinate[0] < 120.0)
         }));
+    }
+
+    #[test]
+    fn uses_unavailable_metadata_without_ml_output() {
+        let repository = MockZoneRepository::new().expect("mock repository should initialize");
+        assert_eq!(repository.metadata["status"], "not_available");
+        assert_eq!(
+            repository.metadata["warnings"][0],
+            "Metadata model belum tersedia dalam mode demo."
+        );
     }
 
     #[test]

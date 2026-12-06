@@ -4,8 +4,10 @@ import { useState, useEffect } from 'react'
 import { AlertTriangle, CheckCircle, LoaderCircle } from 'lucide-react'
 import { DUMMY_CONTRIBUTION_DATA } from '@/data/contributionData'
 import { apiGet } from '@/lib/api'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export default function ContributionPage() {
+  const { t } = useI18n()
   const [data, setData] = useState(DUMMY_CONTRIBUTION_DATA)
   const [source, setSource] = useState('local')
   const [activeFilter, setActiveFilter] = useState('all')
@@ -36,7 +38,7 @@ export default function ContributionPage() {
 
   const handlePledge = (id, name) => {
     setPledged(prev => ({ ...prev, [id]: true }))
-    alert(`Terima kasih! Kontribusi Anda untuk ${name} telah dicatat.`)
+    alert(t('contribution.thankYou', { name }))
   }
 
   return (
@@ -45,22 +47,18 @@ export default function ContributionPage() {
       <div className={`border-b px-4 py-2.5 lg:px-6 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-medium shadow-xs ${
         source === 'api' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-100/90 border-amber-300 text-amber-950'
       }`}>
-        <AlertTriangle className={`size-4 shrink-0 ${source === 'api' ? 'text-emerald-600' : 'text-amber-600'}`} />
+        <AlertTriangle className={`size-4 shrink-0 ${source !== 'api' && 'text-amber-600'}`} />
         <span>
-          {source === 'api' ? (
-            <strong>Terhubung ke Backend API:</strong>
-          ) : (
-            <strong>Peringatan:</strong>
-          )}{' '}
-          {source === 'api'
-            ? 'Data kontribusi dimuat secara dinamis dari backend Rust (/api/contributions).'
-            : 'Backend belum terjangkau; menggunakan data dummy lokal.'}
+          {source !== 'api' && (
+            <strong>{t('contribution.warning')}</strong>
+          )}
+          {source !== 'api' && t('contribution.unavailable')}
         </span>
       </div>
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-8 py-8 flex flex-col gap-8">
-        
+
         {/* Page Header & Filter Bar */}
         <section className="flex flex-col gap-6 border-b border-line pb-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -73,12 +71,12 @@ export default function ContributionPage() {
               </p>
             </div>
             <span className="font-mono text-xs text-primary font-semibold tabular-nums bg-primary-soft/30 px-3 py-1.5 rounded-full self-start md:self-auto">
-              Showing {filteredPartners.length} Active Partners
+              {t('contribution.showing', { count: filteredPartners.length })}
             </span>
           </div>
 
           {/* Filter Pills */}
-          <div role="group" aria-label="Filter by contribution type" className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label={t('contribution.filter')} className="flex flex-wrap items-center gap-2">
             {(data?.filters || DUMMY_CONTRIBUTION_DATA.filters).map(filter => {
               const isActive = activeFilter === filter.id
               return (
@@ -100,7 +98,7 @@ export default function ContributionPage() {
         </section>
 
         {/* Partner Cards Grid */}
-        <section aria-label="Available Contribution Partners" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+        <section aria-label={t('contribution.partners')} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {filteredPartners.map(partner => {
             const isPledged = pledged[partner.id]
             return (
@@ -119,7 +117,7 @@ export default function ContributionPage() {
                       </h2>
                     </div>
                     {partner.verified && (
-                      <span className="text-emerald-600 shrink-0" title="Verified Field Partner">
+                      <span className="text-emerald-600 shrink-0" title={t('contribution.verified')}>
                         <CheckCircle className="size-5 fill-emerald-100" />
                       </span>
                     )}
@@ -167,7 +165,7 @@ export default function ContributionPage() {
                         : 'bg-primary text-white hover:bg-primary/90'
                     }`}
                   >
-                    {isPledged ? 'Terkontribusi ✓' : partner.actionLabel}
+                    {isPledged ? t('contribution.pledged') : partner.actionLabel}
                   </button>
                 </footer>
               </article>

@@ -17,7 +17,7 @@ var MIN_HA     = 50;    // abaikan bercak terbakar lebih kecil dari ini
 // Pengaturan lanjutan (biasanya tidak perlu diubah)
 var BUFFER_M = 2000;    // jarak tambahan di sekeliling kejadian untuk AOI
 var PRE_DAYS = 90, POST_GAP = 30, POST_DAYS = 90;
-var CS_THRESHOLD = 0.6; // Cloud Score+
+var CS_THRESHOLD = 0.4; // Cloud Score+; lower threshold retains more potentially cloudy pixels
 var SCALE = 20;         // resolusi ekspor utama (m)
 var FOLDER = 'reforest_ai_data';
 var DAY_MS = 86400000;

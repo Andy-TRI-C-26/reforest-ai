@@ -5,9 +5,9 @@ services:
     image: postgis/postgis:16-3.5
     container_name: reforest-postgres
     environment:
-      POSTGRES_DB: reforest
-      POSTGRES_USER: reforest
-      POSTGRES_PASSWORD: reforest
+      POSTGRES_DB: reforest         # change this on production
+      POSTGRES_USER: reforest       # change this on production
+      POSTGRES_PASSWORD: reforest   # change this on production
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./backend/migrations:/docker-entrypoint-initdb.d:ro
@@ -20,7 +20,7 @@ services:
 
   ml-pipeline:
     environment:
-      DATABASE_URL: postgresql://reforest:reforest@postgres:5432/reforest
+      DATABASE_URL: postgresql://reforest:reforest@postgres:5432/reforest   # change this on production
     build:
       context: ./ml_pipeline
       dockerfile: Dockerfile
@@ -39,7 +39,8 @@ services:
       PORT: 8080
       CORS_ORIGINS: http://localhost,http://127.0.0.1,http://localhost:80
       RUST_LOG: reforest_backend=info,tower_http=info
-      DATABASE_URL: postgresql://reforest:reforest@postgres:5432/reforest
+      DATABASE_URL: postgresql://reforest:reforest@postgres:5432/reforest  # change this on production
+      BACKEND_DATA_DIR: /app/backend/data
       TERRAIN_DATA_DIR: /app/backend/data/terrain
     volumes:
       - ./backend/data:/app/backend/data
@@ -60,9 +61,20 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: reforest-frontend
+    volumes:
+      - ./frontend/.next:/app/frontend/.next
     depends_on:
       backend:
         condition: service_healthy
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    container_name: reforest-admin
+    ports:
+      - "127.0.0.1:3001:3000"
     restart: unless-stopped
 
   proxy:

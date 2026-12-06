@@ -2,43 +2,44 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Activity, Box, Leaf, Map as MapIcon, MapPin, ShieldCheck, TreePine, WifiOff } from 'lucide-react'
+import { Activity, Box, Languages, Leaf, Map as MapIcon, MapPin, TreePine, WifiOff } from 'lucide-react'
 import { useZones } from './ZonesProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export const MODULES = [
-  { href: '/geospatial', label: 'Geospatial Map', icon: MapIcon },
-  { href: '/eco-recommend', label: 'EcoRecommend', icon: Leaf },
-  { href: '/green-monitor', label: 'Green Monitor', icon: Activity },
-  { href: '/forest-digital-twin', label: 'Forest Digital Twin', icon: Box },
+  { href: '/geospatial', labelKey: 'nav.map', icon: MapIcon },
+  { href: '/eco-recommend', labelKey: 'nav.recommend', icon: Leaf },
+  { href: '/green-monitor', labelKey: 'nav.monitor', icon: Activity },
+  { href: '/forest-digital-twin', labelKey: 'nav.twin', icon: Box },
 ]
 
 export default function TopNav() {
   const pathname = usePathname()
   const { source, status } = useZones()
+  const { locale, setLocale, t } = useI18n()
   const isContribution = pathname === '/contribution' || pathname.startsWith('/contribution/')
-  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
 
   return (
     <header className="sticky top-0 z-[2000] shrink-0 border-b border-line bg-white">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 lg:gap-x-6 py-2 lg:px-6">
         <div className="flex items-center gap-3">
-          <Link href="/geospatial" className="flex items-center gap-3" aria-label="REFOREST AI — ke peta">
+          <Link href="/geospatial" className="flex items-center gap-3" aria-label={t('nav.home')}>
             <span className="flex size-9 items-center justify-center rounded-md bg-primary text-white">
               <TreePine className="size-5" />
             </span>
             <span className="leading-tight">
               <span className="block font-display text-base font-semibold">REFOREST AI</span>
-              <span className="hidden text-xs text-muted sm:block">Intelijen Restorasi Gambut</span>
+              <span className="hidden text-xs text-muted sm:block">{t('nav.brand')}</span>
             </span>
           </Link>
           <span className="hidden items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-primary ring-1 ring-line 2xl:inline-flex">
-            <MapPin className="size-3.5" /> KHDTK Tumbang Nusa, Pulang Pisau
+            <MapPin className="size-3.5" /> {t('nav.location')}
           </span>
         </div>
 
-        <nav aria-label="Modul REFOREST AI" className="order-3 -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 lg:order-none lg:mx-0 lg:w-auto lg:flex-1 lg:px-0">
+        <nav aria-label={t('nav.aria')} className="order-3 -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 lg:order-none lg:mx-0 lg:w-auto lg:flex-1 lg:px-0">
           <ul className="flex gap-1">
-            {MODULES.map(({ href, label, icon: Icon }) => {
+            {MODULES.map(({ href, labelKey, icon: Icon }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`)
               return (
                 <li key={href}>
@@ -50,7 +51,7 @@ export default function TopNav() {
                     }`}
                   >
                     <Icon className="size-4" />
-                    {label}
+                    {t(labelKey)}
                   </Link>
                 </li>
               )
@@ -62,11 +63,21 @@ export default function TopNav() {
           {status === 'ready' && source === 'local' && (
             <span
               className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-2.5 py-1 text-xs font-semibold text-warn-ink"
-              title="Backend tidak terjangkau. Memakai data GeoJSON bawaan; rekomendasi dan time-series tidak tersedia."
+              title={t('nav.offline.title')}
             >
-              <WifiOff className="size-3.5" /> Data lokal
+              <WifiOff className="size-3.5" /> {t('nav.offline')}
             </span>
           )}
+          <button
+            type="button"
+            onClick={() => setLocale(locale === 'id' ? 'en' : 'id')}
+            aria-label={`${t('language.label')}: ${locale === 'id' ? t('language.english') : t('language.indonesian')}`}
+            title={`${t('language.label')}: ${locale === 'id' ? t('language.english') : t('language.indonesian')}`}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1.5 text-sm font-semibold text-ink hover:bg-surface"
+          >
+            <Languages className="size-4" />
+            {locale.toUpperCase()}
+          </button>
           <Link
             href="/contribution"
             aria-current={isContribution ? 'page' : undefined}
@@ -77,7 +88,7 @@ export default function TopNav() {
             }`}
           >
             <Leaf className="size-4" />
-            <span>Kontribusi</span>
+            <span>{t('nav.contribution')}</span>
           </Link>
         </div>
       </div>

@@ -166,7 +166,9 @@ Di Docker Compose, service `ml-pipeline` berjalan sekali (`restart: "no"`) dan *
 
 ## 6. Deployment Docker Compose
 
-Urutan start: `postgres` (healthy) dan `ml-pipeline` (selesai) -> `backend` (healthy lewat `/health`) -> `frontend` -> `proxy`.
+Urutan start: `postgres` (healthy) dan `ml-pipeline` (selesai) -> `backend` (healthy lewat `/health`) -> `frontend` -> `proxy`. Dashboard admin berjalan terpisah sebagai service `admin` pada `http://localhost:3001` dan hanya di-bind ke loopback host.
+
+`admin/` adalah app Next.js mandiri untuk UI operasional admin. Saat ini dashboard memakai data contoh dan state browser; autentikasi serta penyimpanan melalui endpoint backend belum diimplementasikan. Jangan mengekspos port admin ke jaringan atau memasukkan data pribadi/produksi sampai autentikasi dan endpoint terproteksi tersedia.
 
 nginx hanya meneruskan rute publik berikut ke backend; rute `/api/*` lain dijawab `403`:
 

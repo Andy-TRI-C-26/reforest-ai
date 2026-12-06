@@ -11,6 +11,8 @@ pub enum AppError {
     ZoneNotFound,
     #[error("heatmap elevasi zona tidak ditemukan")]
     TerrainNotFound,
+    #[error("data kontribusi tidak ditemukan")]
+    ContributionsNotFound,
     #[error("{0}")]
     InvalidRequest(String),
     #[error("data zona tidak valid: {0}")]
@@ -38,6 +40,11 @@ impl IntoResponse for AppError {
         let (status, code, message) = match &self {
             Self::ZoneNotFound => (StatusCode::NOT_FOUND, "ZONE_NOT_FOUND", self.to_string()),
             Self::TerrainNotFound => (StatusCode::NOT_FOUND, "TERRAIN_NOT_FOUND", self.to_string()),
+            Self::ContributionsNotFound => (
+                StatusCode::NOT_FOUND,
+                "CONTRIBUTIONS_NOT_FOUND",
+                self.to_string(),
+            ),
             Self::InvalidRequest(_) => {
                 (StatusCode::BAD_REQUEST, "INVALID_REQUEST", self.to_string())
             }

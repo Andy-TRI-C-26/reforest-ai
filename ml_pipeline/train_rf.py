@@ -89,6 +89,14 @@ DEFAULT_SCL_MASK = (0, 1, 3, 6, 8, 9, 10, 11)
 SCHEMA_SQL = """
 CREATE EXTENSION IF NOT EXISTS postgis;
 
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS elevation_m DOUBLE PRECISION;
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS slope_deg DOUBLE PRECISION;
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS rain_post_mm DOUBLE PRECISION;
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS prediction_source TEXT;
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS model_run_id BIGINT;
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS pixel_count INTEGER;
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS class_share JSONB;
+
 CREATE TABLE IF NOT EXISTS model_runs (
     id          SERIAL PRIMARY KEY,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -1063,7 +1071,9 @@ def run_pipeline(args, cur, issues):
     features, names, groups_used, grid, scenes = build_dataset(args, cur, issues)
     valid = np.isfinite(features).all(axis=-1)
     if not valid.any():
-        raise ValueError("no pixel has valid values for every feature")
+        reason = "no pixel has valid values for every feature"
+        note(issues, f"No model was trained ({reason}); zones use the dNBR threshold fallback.")
+        return None, features, valid, grid, names, untrained_metadata(reason, issues)
 
     field = None
     if cur is not None and grid.crs.to_epsg() is not None and table_exists(cur, args.field_plots_table):
@@ -1809,14 +1819,14 @@ def classify_zones_offline(zones_path: Path, output_path: Path, features, valid,
     print(f"Updated {len(collection.get('features', []))} zones offline -> {output_path}")
 
 
-def zone_elevation_window(geometry, elevation, valid, grid):
+def zone_elevation_window(geometry, elevation, grid):
     if grid.crs is None:
         return None
 
     inside = geometry_mask(
-        [geometry], out_shape=valid.shape, transform=grid.transform, invert=True
+        [geometry], out_shape=elevation.shape, transform=grid.transform, invert=True
     )
-    mask = inside & valid & np.isfinite(elevation)
+    mask = inside & np.isfinite(elevation)
     rows, cols = np.nonzero(mask)
     if not len(rows):
         return None
@@ -1828,8 +1838,8 @@ def zone_elevation_window(geometry, elevation, valid, grid):
     return values, row_start, col_start
 
 
-def elevation_heatmap_payload(zone_id, geometry, elevation, valid, grid, max_dimension=64):
-    window = zone_elevation_window(geometry, elevation, valid, grid)
+def elevation_heatmap_payload(zone_id, geometry, elevation, grid, max_dimension=64):
+    window = zone_elevation_window(geometry, elevation, grid)
     if window is None:
         return None
     values, row_start, col_start = window
@@ -1869,8 +1879,8 @@ def elevation_heatmap_payload(zone_id, geometry, elevation, valid, grid, max_dim
     }
 
 
-def write_zone_elevation_raster(zone_id, geometry, elevation, valid, grid, output_dir):
-    window = zone_elevation_window(geometry, elevation, valid, grid)
+def write_zone_elevation_raster(zone_id, geometry, elevation, grid, output_dir):
+    window = zone_elevation_window(geometry, elevation, grid)
     if window is None:
         return None
     values, row_start, col_start = window
@@ -1895,7 +1905,7 @@ def write_zone_elevation_raster(zone_id, geometry, elevation, valid, grid, outpu
     return raster_path.name
 
 
-def export_elevation_heatmaps(zones_path, features, valid, grid, names, output_dir):
+def export_elevation_heatmaps(zones_path, features, grid, names, output_dir):
     output_dir.mkdir(parents=True, exist_ok=True)
     available = {}
     rasters = {}
@@ -1904,7 +1914,6 @@ def export_elevation_heatmaps(zones_path, features, valid, grid, names, output_d
     if (
         HAS_RASTERIO
         and features is not None
-        and valid is not None
         and grid is not None
         and grid.crs is not None
         and "elevation_m" in index
@@ -1924,12 +1933,12 @@ def export_elevation_heatmaps(zones_path, features, valid, grid, names, output_d
                 if grid.crs.to_string() != "EPSG:4326"
                 else geometry
             )
-            payload = elevation_heatmap_payload(zone_id, projected, elevation, valid, grid)
+            payload = elevation_heatmap_payload(zone_id, projected, elevation, grid)
             if payload is None:
                 continue
 
             raster_filename = write_zone_elevation_raster(
-                zone_id, projected, elevation, valid, grid, output_dir
+                zone_id, projected, elevation, grid, output_dir
             )
             if raster_filename is None:
                 continue
@@ -2266,7 +2275,7 @@ def main():
             connection.close()
 
     heatmap_count = export_elevation_heatmaps(
-        args.output_zones, features, valid, grid, names, args.terrain_output_dir
+        args.output_zones, features, grid, names, args.terrain_output_dir
     )
     print(f"Elevation heatmaps: {heatmap_count} zone(s) -> {args.terrain_output_dir}")
 
