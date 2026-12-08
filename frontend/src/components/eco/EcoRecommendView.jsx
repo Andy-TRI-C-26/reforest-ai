@@ -23,6 +23,9 @@ function Recommendation({ rec, state, locale, t }) {
   return (
     <div className="space-y-3">
       <h3 className="text-sm font-semibold">{t('eco.intervention')}: {rec.strategy}</h3>
+      {rec.soil_suitability_note && (
+        <p className="text-xs text-muted">{rec.soil_suitability_note}</p>
+      )}
       <ol className="space-y-1 text-sm text-muted">
         {[...rec.actions].sort((a, b) => a.step - b.step).map((a) => (
           <li key={a.step} className="flex gap-2">
@@ -61,6 +64,11 @@ function EcoCard({ zone, rank, rec, state, onSimulate, locale, t }) {
       <div className="flex flex-wrap gap-2">
         <Badge tone={priorityTone(zone.priorityCode)}>{zone.priorityLabel}</Badge>
         <Badge tone="hydro" dot="#0284C7">TMAT {zone.watertable != null ? `${zone.watertable} cm` : '—'}</Badge>
+        {zone.soilType && (
+          <Badge tone="success">
+            {zone.soilType}{zone.soilPh != null ? ` · pH ${zone.soilPh.toFixed(1)}` : ''}
+          </Badge>
+        )}
       </div>
 
       <div className="rounded-md bg-surface p-3">
@@ -109,11 +117,12 @@ export default function EcoRecommendView() {
 
   function exportCsv() {
     const rows = [
-      ['zone_id', 'zone_name', 'severity', 'priority', 'area_ha', 'dnbr', 'water_table_cm', 'strategy', 'seedlings_per_ha', 'total_seedlings', 'actions', 'species'],
+      ['zone_id', 'zone_name', 'severity', 'priority', 'area_ha', 'dnbr', 'water_table_cm', 'soil_type', 'soil_ph', 'soil_soc_g_kg', 'strategy', 'seedlings_per_ha', 'total_seedlings', 'actions', 'species'],
       ...exportable.map((z) => {
         const r = recs[z.id]
         return [
           z.id, z.name, z.severity, z.priorityLabel, z.area, z.dnbr ?? '', z.watertable ?? '',
+          z.soilType ?? r.soil_type ?? '', z.soilPh ?? '', z.soilSocGKg ?? '',
           r.strategy, r.seedlings_per_ha, r.total_seedlings,
           r.actions.map((a) => `${a.step}. ${a.action} (tahun ${a.target_year})`).join('; '),
           r.species.map((s) => `${s.common_name} (${s.latin_name}) ${s.seedlings_per_ha}/ha`).join('; '),
