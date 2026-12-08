@@ -285,3 +285,4 @@ Setiap penambahan fitur, endpoint, atau logika baru **wajib mendukung 2 mode** s
 - `README.md` utama menyebut frontend memakai Vite dan port 5173, padahal kode memakai Next.js (port 3000 di balik nginx port 80).
 - `ZonesGate` merujuk halaman `/admin` dan skrip `admin:hash`, tetapi keduanya tidak ada di salinan repo ini.
 - Ada dua hal bernama "static": `STATIC_DIR` (backend menyajikan UI) dan ekspor data statis (bagian 7). Gunakan nama yang berbeda untuk env baru agar tidak tertukar.
+erdtfgyhu
