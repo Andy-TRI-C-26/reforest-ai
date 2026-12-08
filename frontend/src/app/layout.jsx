@@ -4,6 +4,7 @@ import '@fontsource-variable/jetbrains-mono'
 import './globals.css'
 import { ZonesProvider, ZonesGate } from '@/components/ZonesProvider'
 import TopNav from '@/components/TopNav'
+import ZoneContextBar from '@/components/ZoneContextBar'
 import { I18nProvider } from '@/i18n/I18nProvider'
 import { cookies } from 'next/headers'
 
@@ -26,7 +27,10 @@ export default async function RootLayout({ children }) {
             <div className="flex min-h-dvh flex-col lg:h-dvh">
               <TopNav />
               <main className="flex flex-1 flex-col lg:min-h-0">
-                <ZonesGate>{children}</ZonesGate>
+                <ZonesGate>
+                  <ZoneContextBar />
+                  {children}
+                </ZonesGate>
               </main>
             </div>
           </ZonesProvider>
