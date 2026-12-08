@@ -179,6 +179,32 @@ pub async fn generate_static(
         }
 
         bundle_data.insert("/api/burn-events".to_owned(), json!(burn_evs));
+        for ev in &burn_evs {
+            if let Some(detail) = repo.get_burn_event(&ev.id).await? {
+                bundle_data.insert(format!("/api/burn-events/{}", ev.id), json!(detail));
+            }
+            let ev_zones = repo.get_burn_event_zones(&ev.id).await?;
+            let ev_zones_fc = json!({
+                "type": "FeatureCollection",
+                "features": ev_zones.into_iter().map(zones::feature).collect::<Vec<_>>()
+            });
+            bundle_data.insert(format!("/api/burn-events/{}/zones", ev.id), ev_zones_fc);
+        }
+
+        for layer_id in &["rgb", "dnbr", "priority"] {
+            let layer_info = match *layer_id {
+                "rgb" => {
+                    json!({"id": "rgb", "name": "True color satellite imagery", "crs": "EPSG:4326"})
+                }
+                "dnbr" => json!({"id": "dnbr", "name": "Burn severity dNBR", "crs": "EPSG:4326"}),
+                "priority" => {
+                    json!({"id": "priority", "name": "Restoration priority", "crs": "EPSG:4326"})
+                }
+                _ => json!({}),
+            };
+            bundle_data.insert(format!("/api/layers/{}", layer_id), layer_info);
+        }
+
         for (zone_id, heatmap) in &terrain_heatmaps {
             bundle_data.insert(format!("/api/terrain/{zone_id}/elevation"), heatmap.clone());
         }
