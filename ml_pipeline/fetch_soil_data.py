@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -158,6 +159,47 @@ def enrich_geojson(input_path: Path, output_path: Path, delay_s: float = 0.25, d
 
     output_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Done: enriched {len(features)} zones ({api_hits} via SoilGrids API) -> {output_path}")
+    return features
+
+
+def sync_soil_to_postgis(features: list[dict[str, Any]], container: str = "reforest-postgres") -> int:
+    soil_keys = (
+        "soil_type",
+        "soil_wrb_class",
+        "soil_ph",
+        "soil_soc_g_kg",
+        "soil_clay_pct",
+        "soil_sand_pct",
+        "soil_bdod_g_cm3",
+        "soil_source",
+    )
+    sql_lines = ["BEGIN;"]
+    for feat in features:
+        props = feat.get("properties") or {}
+        zid = props.get("id")
+        if not zid:
+            continue
+        soil = {k: props[k] for k in soil_keys if props.get(k) is not None}
+        if not soil:
+            continue
+        soil_json = json.dumps(soil, ensure_ascii=False).replace("'", "''")
+        zid_esc = str(zid).replace("'", "''")
+        sql_lines.append(
+            f"UPDATE burn_zones SET properties = COALESCE(properties, '{{}}'::jsonb) || '{soil_json}'::jsonb WHERE id = '{zid_esc}';"
+        )
+    sql_lines.append("COMMIT;")
+    sql_lines.append("SELECT count(*) FROM burn_zones WHERE properties ? 'soil_ph';")
+
+    res = subprocess.run(
+        ["docker", "exec", "-i", container, "psql", "-U", "reforest", "-d", "reforest", "-t", "-A"],
+        input="\n".join(sql_lines),
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    count = int(res.stdout.strip().splitlines()[-1])
+    print(f"Synced soil properties to PostGIS ({container}): {count} zones have soil_ph")
+    return count
 
 
 def main() -> None:
@@ -166,8 +208,17 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=DEFAULT_INPUT)
     parser.add_argument("--delay", type=float, default=0.25, help="Delay between SoilGrids requests (seconds)")
     parser.add_argument("--dry-run", action="store_true", help="Skip network calls and use offline fallback")
+    parser.add_argument("--update-db", action="store_true", help="Sync soil properties into PostGIS burn_zones")
+    parser.add_argument("--sync-only", action="store_true", help="Only sync existing GeoJSON soil fields to PostGIS")
+    parser.add_argument("--pg-container", default="reforest-postgres", help="Docker container name for PostGIS")
     args = parser.parse_args()
-    enrich_geojson(args.input, args.output, delay_s=args.delay, dry_run=args.dry_run)
+    if args.sync_only:
+        features = json.loads(args.input.read_text(encoding="utf-8")).get("features", [])
+        sync_soil_to_postgis(features, container=args.pg_container)
+        return
+    features = enrich_geojson(args.input, args.output, delay_s=args.delay, dry_run=args.dry_run)
+    if args.update_db:
+        sync_soil_to_postgis(features, container=args.pg_container)
 
 
 if __name__ == "__main__":

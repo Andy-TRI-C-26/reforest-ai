@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -129,11 +129,16 @@ function heightAt(terrain, x, z) {
 }
 
 export default function GambutScene({ zone, scenario, terrainHeatmap }) {
+  const [contextLost, setContextLost] = useState(false)
+  const [sceneKey, setSceneKey] = useState(0)
+  const cleanupRef = useRef(null)
+
   const terrain = useMemo(() => {
     return createTerrain(terrainHeatmap)
   }, [terrainHeatmap])
 
   useEffect(() => () => terrain.geometry.dispose(), [terrain])
+  useEffect(() => () => cleanupRef.current?.(), [])
 
   const burnOpacity = scenario?.burn_scar_opacity ?? 1
   const vegetationScale = scenario?.vegetation_scale ?? 0.35
@@ -146,9 +151,33 @@ export default function GambutScene({ zone, scenario, terrainHeatmap }) {
   const burnColor = zone.critical ? '#171614' : zone.high ? '#3a2c23' : '#3e3228'
 
   return (
-    <Canvas shadows dpr={[1, 1.6]} camera={{ position: [6.8, 5.8, 7.2], fov: 38 }} gl={{ alpha: true, antialias: true }}>
+    <div className="relative h-full w-full">
+      <Canvas
+        key={sceneKey}
+        shadows
+        dpr={[1, 1.5]}
+        camera={{ position: [6.8, 5.8, 7.2], fov: 38 }}
+        gl={{ alpha: true, antialias: true, powerPreference: 'default' }}
+        onCreated={({ gl }) => {
+          cleanupRef.current?.()
+          const canvas = gl.domElement
+          const onLost = (event) => {
+            event.preventDefault()
+            setContextLost(true)
+          }
+          const onRestored = () => {
+            setContextLost(false)
+          }
+          canvas.addEventListener('webglcontextlost', onLost, false)
+          canvas.addEventListener('webglcontextrestored', onRestored, false)
+          cleanupRef.current = () => {
+            canvas.removeEventListener('webglcontextlost', onLost, false)
+            canvas.removeEventListener('webglcontextrestored', onRestored, false)
+          }
+        }}
+      >
       <ambientLight intensity={1.35} />
-      <directionalLight castShadow position={[5, 9, 6]} intensity={2.2} color="#fff1d2" shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+      <directionalLight castShadow position={[5, 9, 6]} intensity={2.2} color="#fff1d2" shadow-mapSize-width={512} shadow-mapSize-height={512} />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow geometry={terrain.geometry}>
         <meshStandardMaterial color={terrain.values ? '#ffffff' : soilColor} vertexColors={Boolean(terrain.values)} roughness={0.96} />
@@ -206,5 +235,24 @@ export default function GambutScene({ zone, scenario, terrainHeatmap }) {
 
       <OrbitControls makeDefault enablePan minDistance={6} maxDistance={13} minPolarAngle={Math.PI / 5} maxPolarAngle={Math.PI / 2.08} />
     </Canvas>
+    {contextLost && (
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-map/95 p-6 text-center text-white">
+        <p className="font-display text-base font-semibold">Konteks WebGL 3D terputus oleh browser/GPU</p>
+        <p className="max-w-md text-xs text-panel-muted">
+          Biasanya terjadi saat tab lama ditinggal, memori GPU penuh, atau perangkat lunak akselerasi grafis di-reset.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setContextLost(false)
+            setSceneKey((k) => k + 1)
+          }}
+          className="min-h-[40px] rounded-lg bg-forest px-4 py-2 text-xs font-bold text-[#002113] hover:bg-forest/90"
+        >
+          Muat Ulang Tampilan 3D
+        </button>
+      </div>
+    )}
+    </div>
   )
 }

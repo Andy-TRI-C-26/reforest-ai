@@ -42,21 +42,25 @@ export default function ForestTwinView() {
 
   useEffect(() => {
     if (!live || !zone) return
+    let cancelled = false
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      apiPost('/scenarios', { zone_id: zone.id, year: simYear }, { signal: controller.signal })
-        .then((data) => setSim({ data, error: '' }))
+      apiPost('/scenarios', { zone_id: zone.id, year: simYear, scenario: simScenario }, { signal: controller.signal })
+        .then((data) => {
+          if (!cancelled) setSim({ data, error: '' })
+        })
         .catch((err) => {
-          if (err.name !== 'AbortError') setSim({ data: null, error: err.message })
+          if (!cancelled && err.name !== 'AbortError') setSim({ data: null, error: err.message })
         })
     }, 150)
     return () => {
+      cancelled = true
       clearTimeout(timer)
       controller.abort()
     }
-  }, [zone, simYear, live])
+  }, [zone, simYear, simScenario, live])
 
-  const scenario = sim.data?.zone_id === zone?.id ? sim.data : null
+  const scenario = sim.data?.zone_id === zone?.id && sim.data?.scenario === simScenario ? sim.data : null
   const dash = locale === 'en' ? 'Not available' : 'Belum tersedia'
 
   return (
@@ -139,9 +143,13 @@ export default function ForestTwinView() {
             <div className="flex gap-1 rounded-lg bg-black/25 p-1">
               <button
                 type="button"
-                disabled
-                title={t('twin.noInterventionUnsupported')}
-                className="min-h-[36px] cursor-not-allowed rounded px-3 py-1.5 text-xs font-semibold text-panel-muted opacity-40"
+                aria-pressed={simScenario === 'no_intervention'}
+                onClick={() => setSimScenario('no_intervention')}
+                className={`min-h-[36px] rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  simScenario === 'no_intervention'
+                    ? 'bg-warn text-warn-ink'
+                    : 'text-panel-muted hover:text-white'
+                }`}
               >
                 {t('twin.noIntervention')}
               </button>
@@ -149,7 +157,11 @@ export default function ForestTwinView() {
                 type="button"
                 aria-pressed={simScenario === 'rewetting'}
                 onClick={() => setSimScenario('rewetting')}
-                className="min-h-[36px] rounded bg-forest px-3 py-1.5 text-xs font-semibold text-[#002113]"
+                className={`min-h-[36px] rounded px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  simScenario === 'rewetting'
+                    ? 'bg-forest text-[#002113]'
+                    : 'text-panel-muted hover:text-white'
+                }`}
               >
                 {t('twin.rewetting')}
               </button>
