@@ -100,6 +100,13 @@ export function normalizeZones(collection) {
       priorityLabel: p.priority_label ?? PRIORITY_LABELS[priorityCode],
       observedAt: p.observed_at ?? null,
       confidence: p.model_confidence ?? null,
+      soilType: p.soil_type ?? null,
+      soilWrbClass: p.soil_wrb_class ?? null,
+      soilPh: p.soil_ph ?? null,
+      soilSocGKg: p.soil_soc_g_kg ?? null,
+      soilClayPct: p.soil_clay_pct ?? null,
+      soilSandPct: p.soil_sand_pct ?? null,
+      soilSource: p.soil_source ?? null,
       coords,
       points,
     }

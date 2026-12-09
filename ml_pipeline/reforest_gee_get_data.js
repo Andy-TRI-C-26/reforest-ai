@@ -26,6 +26,7 @@ var EXPORT_S1 = true;
 var EXPORT_DEM = true;
 var EXPORT_CLIMATE = true;
 var EXPORT_HOTSPOTS = true;
+var EXPORT_SOIL = true;
 var S1_ORBIT_PASS = 'ASCENDING';
 var EXPORT_CRS = 'EPSG:4326';
 
@@ -344,6 +345,30 @@ if (EXPORT_HOTSPOTS) {
   });
 }
 
+// ==========================================
+// 8. DATA JENIS & SIFAT TANAH (OpenLandMap 250m)
+// ==========================================
+if (EXPORT_SOIL) {
+  var soilPh = ee.Image('OpenLandMap/SOL/SOL_PH-H2O_USDA-4C1A2A_M/v02').select('b0').multiply(0.1).rename('soil_ph');
+  var soilSoc = ee.Image('OpenLandMap/SOL/SOL_ORGANIC-CARBON_USDA-6A1C_M/v02').select('b0').multiply(5).rename('soil_soc_g_kg');
+  var soilClay = ee.Image('OpenLandMap/SOL/SOL_CLAY-WFRACTION_USDA-3A1A1A_M/v02').select('b0').rename('soil_clay_pct');
+  var soilSand = ee.Image('OpenLandMap/SOL/SOL_SAND-WFRACTION_USDA-3A1A1A_M/v02').select('b0').rename('soil_sand_pct');
+  var soilTex = ee.Image('OpenLandMap/SOL/SOL_TEXTURE-CLASS_USDA-TT_M/v02').select('b0').rename('soil_texture_class');
+  var soilStack = soilPh.addBands([soilSoc, soilClay, soilSand, soilTex]).clip(aoi).toFloat();
+
+  Map.addLayer(soilSoc, {min: 0, max: 300, palette: ['fef0d9', 'fdcc8a', 'fc8d59', 'd7301f']}, 'Soil Organic Carbon (g/kg)', false);
+  Export.image.toDrive({
+    image: soilStack,
+    description: 'soil_properties_openlandmap',
+    folder: FOLDER,
+    fileNamePrefix: 'soil_openlandmap',
+    region: aoi,
+    scale: 250,
+    crs: EXPORT_CRS,
+    maxPixels: 1e9
+  });
+}
+
 // Salin JSON ini ke manifest.json di folder unduhan GEE. image counts adalah jumlah
 // citra yang masuk ke komposit, bukan jumlah file ekspor.
 ee.Dictionary({
@@ -366,7 +391,9 @@ ee.Dictionary({
     'UCSB-CHG/CHIRPS/DAILY',
     'ECMWF/ERA5_LAND/DAILY_AGGR',
     'MODIS/061/MCD64A1',
-    'NASA/VIIRS/002/VNP14A1'
+    'NASA/VIIRS/002/VNP14A1',
+    'OpenLandMap/SOL/SOL_ORGANIC-CARBON_USDA-6A1C_M/v02',
+    'OpenLandMap/SOL/SOL_PH-H2O_USDA-4C1A2A_M/v02'
   ],
   crs: EXPORT_CRS,
   scale_m: SCALE,
@@ -376,13 +403,15 @@ ee.Dictionary({
     dem: 30,
     climate: 5566,
     hotspots: 1000,
+    soil: 250,
     burned_area_ref: 500
   },
   options: {
     sentinel1: EXPORT_S1,
     dem: EXPORT_DEM,
     climate: EXPORT_CLIMATE,
-    hotspots: EXPORT_HOTSPOTS
+    hotspots: EXPORT_HOTSPOTS,
+    soil: EXPORT_SOIL
   }
 }).evaluate(function(manifest) {
   print('Salin JSON berikut sebagai manifest.json:', JSON.stringify(manifest, null, 2));

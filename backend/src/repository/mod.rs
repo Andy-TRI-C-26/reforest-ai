@@ -208,6 +208,13 @@ pub(crate) fn parse_zone_parts(
         Some(Value::Number(value)) => value.as_i64(),
         _ => None,
     };
+    let soil_type = opt_str("soil_type")?;
+    let soil_wrb_class = opt_str("soil_wrb_class")?;
+    let soil_ph = opt_f64("soil_ph")?;
+    let soil_soc_g_kg = opt_f64("soil_soc_g_kg")?;
+    let soil_clay_pct = opt_f64("soil_clay_pct")?;
+    let soil_sand_pct = opt_f64("soil_sand_pct")?;
+    let soil_source = opt_str("soil_source")?;
 
     let zone = Zone {
         id,
@@ -243,6 +250,13 @@ pub(crate) fn parse_zone_parts(
         class_probabilities,
         area_by_class_ha,
         last_run_id,
+        soil_type,
+        soil_wrb_class,
+        soil_ph,
+        soil_soc_g_kg,
+        soil_clay_pct,
+        soil_sand_pct,
+        soil_source,
     };
     zone.validate()
         .map_err(|error| format!("Data zona '{}' tidak valid: {error}", zone.id))?;

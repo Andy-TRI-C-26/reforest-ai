@@ -80,6 +80,20 @@ pub struct Zone {
     pub area_by_class_ha: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_run_id: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soil_type: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soil_wrb_class: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soil_ph: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soil_soc_g_kg: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soil_clay_pct: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soil_sand_pct: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soil_source: Option<String>,
 }
 
 impl Zone {

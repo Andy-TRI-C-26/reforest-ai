@@ -22,4 +22,8 @@ pub struct Recommendation {
     pub seedlings_per_ha: u32,
     pub total_seedlings: u64,
     pub actions: Vec<RestorationAction>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub soil_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub soil_suitability_note: Option<String>,
 }

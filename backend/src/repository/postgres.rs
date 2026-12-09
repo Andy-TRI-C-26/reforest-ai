@@ -222,6 +222,16 @@ fn row_to_zone(row: &sqlx::postgres::PgRow) -> Result<Zone, AppError> {
             properties.insert(column.to_owned(), value.0);
         }
     }
+    for column in ["soil_type", "soil_wrb_class", "soil_source"] {
+        if let Ok(Some(value)) = row.try_get::<Option<String>, _>(column) {
+            properties.insert(column.to_owned(), json!(value));
+        }
+    }
+    for column in ["soil_ph", "soil_soc_g_kg", "soil_clay_pct", "soil_sand_pct"] {
+        if let Ok(Some(value)) = row.try_get::<Option<f64>, _>(column) {
+            properties.insert(column.to_owned(), json!(value));
+        }
+    }
 
     let area_ha: Option<f64> = row.try_get("area_ha").ok();
 
@@ -283,7 +293,14 @@ impl ZoneRepository for PostgresZoneRepository {
             bz.ndvi_pre_mean, bz.ndvi_post_mean, bz.severity_class,
             bz.properties->'feature_means' AS feature_means,
             bz.properties->'class_probabilities' AS class_probabilities,
-            bz.properties->'area_by_class_ha' AS area_by_class_ha
+            bz.properties->'area_by_class_ha' AS area_by_class_ha,
+            bz.properties->>'soil_type' AS soil_type,
+            bz.properties->>'soil_wrb_class' AS soil_wrb_class,
+            NULLIF(bz.properties->>'soil_ph', '')::double precision AS soil_ph,
+            NULLIF(bz.properties->>'soil_soc_g_kg', '')::double precision AS soil_soc_g_kg,
+            NULLIF(bz.properties->>'soil_clay_pct', '')::double precision AS soil_clay_pct,
+            NULLIF(bz.properties->>'soil_sand_pct', '')::double precision AS soil_sand_pct,
+            bz.properties->>'soil_source' AS soil_source
         FROM zones z
         FULL OUTER JOIN burn_zones bz ON bz.id = z.id
         WHERE ($2::text IS NULL OR COALESCE(z.origin, bz.properties->>'origin', 'gee_import') = $2)
@@ -373,7 +390,14 @@ impl ZoneRepository for PostgresZoneRepository {
             bz.ndvi_pre_mean, bz.ndvi_post_mean, bz.severity_class,
             bz.properties->'feature_means' AS feature_means,
             bz.properties->'class_probabilities' AS class_probabilities,
-            bz.properties->'area_by_class_ha' AS area_by_class_ha
+            bz.properties->'area_by_class_ha' AS area_by_class_ha,
+            bz.properties->>'soil_type' AS soil_type,
+            bz.properties->>'soil_wrb_class' AS soil_wrb_class,
+            NULLIF(bz.properties->>'soil_ph', '')::double precision AS soil_ph,
+            NULLIF(bz.properties->>'soil_soc_g_kg', '')::double precision AS soil_soc_g_kg,
+            NULLIF(bz.properties->>'soil_clay_pct', '')::double precision AS soil_clay_pct,
+            NULLIF(bz.properties->>'soil_sand_pct', '')::double precision AS soil_sand_pct,
+            bz.properties->>'soil_source' AS soil_source
         FROM zones z
         FULL OUTER JOIN burn_zones bz ON bz.id = z.id
         WHERE COALESCE(z.id, bz.id) = $1

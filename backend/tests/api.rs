@@ -219,6 +219,13 @@ async fn trained_pipeline_output_preserves_new_and_legacy_fields() {
         class_probabilities: Some(json!({"3": 0.84, "4": 0.16})),
         area_by_class_ha: Some(json!({"3": 90.0, "4": 30.5})),
         last_run_id: Some(7),
+        soil_type: None,
+        soil_wrb_class: None,
+        soil_ph: None,
+        soil_soc_g_kg: None,
+        soil_clay_pct: None,
+        soil_sand_pct: None,
+        soil_source: None,
     };
     let metadata = json!({
         "model": "Random Forest",
@@ -342,6 +349,13 @@ async fn fallback_not_trained_passes_null_metrics_without_faking() {
         class_probabilities: None,
         area_by_class_ha: None,
         last_run_id: None,
+        soil_type: None,
+        soil_wrb_class: None,
+        soil_ph: None,
+        soil_soc_g_kg: None,
+        soil_clay_pct: None,
+        soil_sand_pct: None,
+        soil_source: None,
     };
     let metadata = json!({
         "model": "Random Forest",
@@ -521,6 +535,13 @@ async fn minimal_zone_without_spectral_fields_does_not_crash() {
         class_probabilities: None,
         area_by_class_ha: None,
         last_run_id: None,
+        soil_type: None,
+        soil_wrb_class: None,
+        soil_ph: None,
+        soil_soc_g_kg: None,
+        soil_clay_pct: None,
+        soil_sand_pct: None,
+        soil_source: None,
     };
     let app = app(Arc::new(MockZoneRepository::with_data(
         vec![zone],
@@ -634,6 +655,13 @@ async fn gee_burn_events_and_zone_filtering_work() {
         class_probabilities: Some(json!({"3": 0.89, "4": 0.11})),
         area_by_class_ha: Some(json!({"3": 115.0})),
         last_run_id: Some(12),
+        soil_type: None,
+        soil_wrb_class: None,
+        soil_ph: None,
+        soil_soc_g_kg: None,
+        soil_clay_pct: None,
+        soil_sand_pct: None,
+        soil_source: None,
     };
     let seed_zone = Zone {
         id: "ZONA-SEED-01".into(),
@@ -669,6 +697,13 @@ async fn gee_burn_events_and_zone_filtering_work() {
         class_probabilities: None,
         area_by_class_ha: None,
         last_run_id: None,
+        soil_type: None,
+        soil_wrb_class: None,
+        soil_ph: None,
+        soil_soc_g_kg: None,
+        soil_clay_pct: None,
+        soil_sand_pct: None,
+        soil_source: None,
     };
 
     let repo = Arc::new(

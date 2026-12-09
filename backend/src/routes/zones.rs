@@ -59,6 +59,20 @@ struct ZoneFeatureProperties {
     #[serde(skip_serializing_if = "Option::is_none")]
     ndvi_post_mean: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    soil_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    soil_wrb_class: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    soil_ph: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    soil_soc_g_kg: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    soil_clay_pct: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    soil_sand_pct: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    soil_source: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     severity_class: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     feature_means: Option<serde_json::Value>,
@@ -156,6 +170,13 @@ pub(crate) fn feature(zone: Zone) -> Feature {
         class_probabilities: zone.class_probabilities,
         area_by_class_ha: zone.area_by_class_ha,
         last_run_id: zone.last_run_id,
+        soil_type: zone.soil_type,
+        soil_wrb_class: zone.soil_wrb_class,
+        soil_ph: zone.soil_ph,
+        soil_soc_g_kg: zone.soil_soc_g_kg,
+        soil_clay_pct: zone.soil_clay_pct,
+        soil_sand_pct: zone.soil_sand_pct,
+        soil_source: zone.soil_source,
     })
     .expect("zone properties serialize");
     Feature {
